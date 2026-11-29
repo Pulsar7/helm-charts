@@ -13,7 +13,9 @@ metadata:
   labels: {{- include "radicale.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
-  strategy: {{ toYaml .Values.strategy | nindent 4 }}
+  {{- if .Values.strategy.type }}
+  strategy: {{- .Values.strategy | toYaml | nindent 4 }}
+  {{- end }}
   selector:
     matchLabels: {{- include "radicale.selectorLabels" . | nindent 6 }}
   template:
@@ -33,12 +35,12 @@ spec:
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- end }}
         {{- with .Values.podAnnotations }}
-        {{- toYaml . | nindent 8 }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
       labels:
         {{- include "radicale.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
-        {{- toYaml . | nindent 8 }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
@@ -68,7 +70,7 @@ spec:
         securityContext: {{- . | toYaml | nindent 10 }}
         {{- end }}
         {{- with $radicaleContainer.resources }}
-        resources: {{ toYaml . | nindent 10 }}
+        resources: {{- . | toYaml | nindent 10 }}
         {{- end }}
         volumeMounts:
         - name: config
@@ -80,25 +82,25 @@ spec:
         {{- . | toYaml | nindent 8 }}
         {{- end }}
         {{- with $radicaleContainer.startupProbe }}
-        startupProbe: {{- toYaml . | nindent 10 }}
+        startupProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
         {{- with $radicaleContainer.readinessProbe }}
-        readinessProbe: {{- toYaml . | nindent 10 }}
+        readinessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
         {{- with $radicaleContainer.livenessProbe -}}
-        livenessProbe: {{- toYaml . | nindent 10 }}
+        livenessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
       {{- with .Values.extraContainers }}
       {{- . | toYaml | nindent 6 }}
       {{- end }}
       {{- with .Values.nodeSelector }}
-      nodeSelector: {{- toYaml . | nindent 8 }}
+      nodeSelector: {{- . | toYaml | nindent 8 }}
       {{- end }}
       {{- with .Values.affinity }}
-      affinity: {{- toYaml  | nindent 8 }}
+      affinity: {{- . | toYaml | nindent 8 }}
       {{- end }}
       {{- with .Values.tolerations }}
-      tolerations: {{- toYaml . | nindent 8 }}
+      tolerations: {{- . | toYaml | nindent 8 }}
       {{- end }}
       volumes:
       - name: config

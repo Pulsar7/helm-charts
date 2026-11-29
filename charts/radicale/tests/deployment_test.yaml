@@ -16,6 +16,41 @@ templates:
   - templates/middlewares.yaml
   - templates/configmap.yaml
 tests:
+  - it: should render deployment with adjusted replicaCount
+    template: templates/deployment.yaml
+    set:
+      replicaCount: 10
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 10
+  
+  - it: should render deployment with RollingUpdate
+    template: templates/deployment.yaml
+    set:
+      strategy:
+        type: RollingUpdate
+        
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: invalid
+            foo: baa
+
+  - it: should render deployment with 
+    template: templates/deployment.yaml
+    set:
+      strategy:
+        type: invalid
+        foo: baa
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: invalid
+            foo: baa
+
   - it: should render deployment without reference to a PVC for the data-volume
     template: templates/deployment.yaml
     set:

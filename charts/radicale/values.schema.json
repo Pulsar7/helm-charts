@@ -1,8 +1,13 @@
 {
-  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "properties": {
-    "replicaCount": {"type": "integer", "minimum": 1},
-    "strategy": {"type": "object"},
+    "replicaCount": {"type": "integer", "minimum": 0},
+    "strategy": {
+      "type": "object",
+      "properties": {
+        "type": {"type": "string"}
+      }
+    },
     "podSecurityContext": {"type": "object"},
     "podAnnotations": {"type": "object"},
     "podLabels": {"type": "object"},

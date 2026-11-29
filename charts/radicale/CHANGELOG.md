@@ -1,5 +1,9 @@
 # CHANGELOG for `charts/radicale`
 
+## `0.5.1` to `0.5.2`
+
+* Add helm-unittests
+
 ## `0.5.0` to `0.5.1`
 
 * __Fix__: add name of http-Service to http-IngressRoute
