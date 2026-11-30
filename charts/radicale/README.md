@@ -20,6 +20,7 @@ Please deploy your own Secret with the required users instead of defining them a
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity expand the types of constraints you can define |
 | extraVolumes | list | `[]` | Additional Volumes |
+| imagePullSecrets | object | `{}` | ImagePullSecret when pulling an image from private registry |
 | nodeSelector | object | `{}` | Kubernetes only schedules the Pod onto nodes that have each of the labels you specify |
 | podAnnotations | object | `{}` | Additional Pod-annotations |
 | podLabels | object | `{}` | Additional Pod-Labels |

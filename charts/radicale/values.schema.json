@@ -5,7 +5,7 @@
     "strategy": {
       "type": "object",
       "properties": {
-        "type": {"type": "string"}
+        "type": {"type": "string", "enum":["Recreate", "RollingUpdate"]}
       }
     },
     "podSecurityContext": {"type": "object"},

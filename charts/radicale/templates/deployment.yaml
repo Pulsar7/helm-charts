@@ -87,7 +87,7 @@ spec:
         {{- with $radicaleContainer.readinessProbe }}
         readinessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
-        {{- with $radicaleContainer.livenessProbe -}}
+        {{- with $radicaleContainer.livenessProbe }}
         livenessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
       {{- with .Values.extraContainers }}

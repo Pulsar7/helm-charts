@@ -18,6 +18,12 @@ replicaCount: 1
 strategy:
   type: Recreate
 #
+# -- ImagePullSecret when pulling an image from private registry
+# @section -- Pod specifications
+imagePullSecrets: {}
+# e.g.
+# - name: regcred
+#
 # -- Pod Security Context
 # @section -- Pod specifications
 podSecurityContext:

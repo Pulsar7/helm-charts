@@ -6,16 +6,17 @@
 # 
 #------------------------------------------------------------------------------
 #
-suite: Test PVC
+suite: Test PersistentVolumeClaim
 templates:
   - templates/pvc.yaml
 tests:
   - it: should render PVC with enabled and new PVC
     set:
-      persistence.enabled: true
-      persistence.createNewPVC: true
-      persistence.accessModes: ["readWriteMany"]
-      persistence.storageRequest: "17Gi"
+      persistence:
+        enabled: true
+        createNewPVC: true
+        accessModes: ["readWriteMany"]
+        storageRequest: "17Gi"
     asserts:
       - isKind:
           of: PersistentVolumeClaim
@@ -28,9 +29,10 @@ tests:
   
   - it: should render PVC with enabled and new PVC with adjusted name
     set:
-      persistence.enabled: true
-      persistence.createNewPVC: true
-      persistence.claimName: "my-test-name-pvc"
+      persistence:
+        enabled: true
+        createNewPVC: true
+        claimName: "my-test-name-pvc"
     asserts:
       - equal:
           path: metadata.name

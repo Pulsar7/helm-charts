@@ -30,28 +30,43 @@ tests:
     set:
       strategy:
         type: RollingUpdate
-        
+        maxUnavailable: 1
     asserts:
       - equal:
           path: spec.strategy
           value:
-            type: invalid
-            foo: baa
+            type: RollingUpdate
+            maxUnavailable: 1
 
-  - it: should render deployment with 
+  - it: should render deployment with adjusted imagePullSecrets
     template: templates/deployment.yaml
     set:
-      strategy:
-        type: invalid
-        foo: baa
+      imagePullSecrets:
+        - name: regcred
     asserts:
       - equal:
-          path: spec.strategy
+          path: spec.template.spec.imagePullSecrets
           value:
-            type: invalid
-            foo: baa
+            - name: regcred
 
-  - it: should render deployment without reference to a PVC for the data-volume
+  - it: should render deployment with adjusted podSecurityContext
+    template: templates/deployment.yaml
+    set:
+      podSecurityContext:
+        runAsUser: 1337
+        runAsGroup: 1337
+        fsGroup: 1337
+        runAsNonRoot: false
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: 1337
+            runAsGroup: 1337
+            fsGroup: 1337
+            runAsNonRoot: false
+ 
+  - it: should render deployment with disabled persistence
     template: templates/deployment.yaml
     set:
       persistence.enabled: false
@@ -74,7 +89,7 @@ tests:
           path: spec.template.spec.volumes[?(@.name=="data")].persistentVolumeClaim.claimName
           value: "test-radicale-data"
 
-  - it: should render deployment with adjusted exposed httPort-specs
+  - it: should render deployment with adjusted exposed httpPort-specs
     template: templates/deployment.yaml
     set:
       radicaleContainer:
@@ -112,3 +127,181 @@ tests:
               containerPort: 1338
             - name: "second-additional-port"
               containerPort: 1339
+
+  - it: should render deployment with additional environment-variables
+    template: templates/deployment.yaml
+    set:
+      radicaleContainer.env:
+        - name: first-additional-env
+          value: "1337"
+        - name: second-additional-env
+          value: "1338"
+        - name: third-additional-env
+          value: "1339"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: TAKE_FILE_OWNERSHIP
+              value: "false"
+            - name: first-additional-env
+              value: "1337"
+            - name: second-additional-env
+              value: "1338"
+            - name: third-additional-env
+              value: "1339"
+
+  - it: should render deployment with adjusted container securityContext
+    template: templates/deployment.yaml
+    set:
+      radicaleContainer.securityContext:
+        runAsUser: 1338
+        runAsGroup: 1338
+        runAsNonRoot: false
+        privileged: true
+        allowPrivilegeEscalation: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            runAsUser: 1338
+            runAsGroup: 1338
+            runAsNonRoot: false
+            privileged: true  
+            allowPrivilegeEscalation: true
+
+  - it: should render deployment with adjusted container resources
+    template: templates/deployment.yaml
+    set:
+      radicaleContainer.resources:
+        requests:
+          cpu: "1m"
+          memory: "10Mi"
+        limits:
+          cpu: "100m"
+          memory: "100Mi"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: "1m"
+              memory: "10Mi"
+            limits:
+              cpu: "100m"
+              memory: "100Mi"
+
+  - it: should render deployment with extraVolumeMounts
+    template: templates/deployment.yaml
+    set:
+      radicaleContainer.extraVolumeMounts:
+        - name: first-extra-volume-mount
+          mountPath: /first
+          readOnly: true
+        - name: second-extra-volume-mount
+          mountPath: /second
+          readOnly: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: first-extra-volume-mount
+            mountPath: /first
+            readOnly: true
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: second-extra-volume-mount
+            mountPath: /second
+            readOnly: false
+
+  - it: should render deployment with adjusted probes
+    template: templates/deployment.yaml
+    set:
+      radicaleContainer:
+        startupProbe:
+          foo: baa
+        readinessProbe:
+          baa: foo
+        livenessProbe:
+          alive: test
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe
+          value:
+            foo: baa
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe
+          value:
+            baa: foo
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe
+          value:
+            alive: test
+
+  - it: should render deployment with adjusted nodeSelector, affinity and tolerations
+    template: templates/deployment.yaml
+    set:
+      nodeSelector:
+        disktype: ssd
+      affinity:
+       nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+              - key: disktype
+                operator: In
+                values:
+                  - ssd
+      tolerations:
+        - key: "key1"
+          operator: "Equal"
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.affinity
+          value:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                    - key: disktype
+                      operator: In
+                      values:
+                        - ssd
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: "key1"
+              operator: "Equal"
+
+  - it: should render deployment with three extra sidecars
+    template: templates/deployment.yaml
+    set:
+      extraContainers:
+        - name: first-extra-container
+          image: "docker.io/invalid-alpine:1"
+        - name: second-extra-container
+          image: "docker.io/invalid-alpine:2"
+        - name: third-extra-container
+          image: "docker.io/invalid-alpine:3"
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[1]
+          value:
+            name: first-extra-container
+            image: "docker.io/invalid-alpine:1" 
+      - equal:
+          path: spec.template.spec.containers[2]
+          value:
+            name: second-extra-container
+            image: "docker.io/invalid-alpine:2"
+      - equal:
+          path: spec.template.spec.containers[3]
+          value:
+            name: third-extra-container
+            image: "docker.io/invalid-alpine:3"
+

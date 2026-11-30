@@ -9,6 +9,14 @@ suite: Test Deployment/failed-render
 templates:
   - templates/deployment.yaml
 tests:
+  - it: should fail to render deployment with invalid strategy.type
+    set:
+      strategy:
+        type: invalid
+    asserts:
+      - failedTemplate:
+          errorPattern: "at '/strategy/type': value must be one of 'Recreate', 'RollingUpdate'"
+
   - it: should fail to render deployment with missing 'name'-field at httpPort-spec
     set:
       radicaleContainer:
