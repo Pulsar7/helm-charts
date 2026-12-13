@@ -154,7 +154,10 @@ And for extra-IngressRoutes additionally:
 {{- end }}
 
 {{/*
-Validate values for radicale - middlewares
+Validate values for radicale - middlewaresi
+
+  > Whether the required middlewares-Helm-Values are given
+    > Every middleware-object needs: `name` and `spec`
 */}}
 {{- define "radicale.validateValues.middlewares" -}}
 {{- $messages := list -}}
@@ -179,6 +182,11 @@ Validate values for radicale - middlewares
 
 {{/*
 Validate values of radicale - exposed radicaleContainer-ports
+
+  > Whether the required Helm-Values are given for the `httpPort`.
+  > Whether the required Helm-Values are given for the optional `extraPorts`.
+
+  Required Values: `name`, `containerPort`
 */}}
 {{- define "radicale.validateValues.exposedRadicaleContainerPorts" -}}
 {{- $messages := list -}}
