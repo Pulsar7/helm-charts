@@ -1,5 +1,11 @@
 # CHANGELOG for `charts/mosquitto`
 
+## `0.1.0` to `0.2.0`
+
+* Completely rewrite Helm chart without `t3n/helm-charts`
+
+* Upgrade AppVersion to `2.1.4-alpine`
+
 ## `0.1.0`
 
 - Copied the [https://github.com/t3n/helm-charts/tree/master/mosquitto](https://github.com/t3n/helm-charts/tree/master/mosquitto) Helm chart folder
