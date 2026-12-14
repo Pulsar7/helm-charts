@@ -176,6 +176,17 @@ entries:
     urls:
     - https://github.com/Pulsar7/helm-charts/releases/download/librefrontier-0.1.0-alpha/librefrontier-0.1.0-alpha.tgz
     version: 0.1.0-alpha
+  mosquitto:
+  - apiVersion: v2
+    appVersion: 1.6.12
+    created: "2026-12-14T00:02:03.909900328Z"
+    description: Eclipse Mosquitto is an open source message broker which implements
+      MQTT version 5, 3.1.1 and 3.1
+    digest: fd18cfd10463bc6048e935353759e4fafc05423460700ba6cad8315b816bc024
+    name: mosquitto
+    urls:
+    - https://github.com/Pulsar7/helm-charts/releases/download/mosquitto-0.1.0/mosquitto-0.1.0.tgz
+    version: 0.1.0
   ntfy:
   - apiVersion: v2
     appVersion: v2.37.2
@@ -588,4 +599,4 @@ entries:
     urls:
     - https://github.com/Pulsar7/helm-charts/releases/download/radicale-0.1.6-alpha/radicale-0.1.6-alpha.tgz
     version: 0.1.6-alpha
-generated: "2026-11-22T14:55:41.065274233Z"
+generated: "2026-12-14T00:02:03.910074425Z"
