@@ -24,6 +24,7 @@ serviceAccount: {}
 #
 # -- Number of Pods
 # @section -- Pod specifications
+# @schema type: integer; nullable
 replicaCount: 1
 #
 # -- The strategy used to replace old Pods by new ones
@@ -122,6 +123,7 @@ mosquittoContainer:
     #
     # -- Exposed port-number of the MQTT-Container port
     # @section -- mosquitto-Container/ports/mqttPort specifications
+    # @schema type: integer
     containerPort: 1883
   #
   # -- HTTP-API-Port specifications
@@ -138,6 +140,7 @@ mosquittoContainer:
     #
     # -- Exposed port-number of the HTTP-API-Container port
     # @section -- mosquitto-Container/ports/httpAPIPort specifications
+    # @schema type: integer
     containerPort: 80
   #
   # -- Expose additional Container-ports
@@ -191,6 +194,7 @@ mqttService:
   #
   # -- Port-number of the MQTT-Service MQTT-port
   # @section -- MQTT-Service specifications
+  # @schema type: integer
   servicePortNumber: 1883
   #
   # -- MQTT-Service MQTT-port protocol
@@ -220,11 +224,12 @@ httpAPIService:
   #
   # -- Port-number of the HTTP-API-Service HTTP-API-port
   # @section -- HTTP-API-Service specifications
+  # @schema type: integer
   servicePortNumber: 80
   #
   # -- HTTP-API-Service HTTP-API-port protocol
   # @section -- HTTP-API-Service specifications
-  protocol: TCP
+  servicePortProtocol: TCP
   #
   # -- Additional specifications for the Service
   # @section -- HTTP-API-Service specifications
@@ -289,7 +294,7 @@ config:
   # @section -- 'mosquitto.conf' specifications
   useExistingConfigMap: false
   #
-  # -- Name of the existing ConfigMap
+  # -- Override the ConfigMap-name
   # @section -- 'mosquitto.conf' specifications
   configMapName: ""
   #

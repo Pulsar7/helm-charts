@@ -1,4 +1,12 @@
 {{- if (include "mosquitto.createConfigMap" .) }}
 {{- $mosquittoConfig := .Values.config -}}
-
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mosquitto.configMapName" . }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels: {{- include "mosquitto.labels" . | nindent 4 }}
+data:
+  {{ $mosquittoConfig.configMapKey }}: |-
+    {{- tpl (.Files.Get "config/mosquitto.conf") . | nindent 4 }}
 {{- end }}

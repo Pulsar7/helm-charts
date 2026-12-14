@@ -26,7 +26,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | podAnnotations | object | `{}` | Additional Pod-annotations |
 | podLabels | object | `{}` | Additional Pod-Labels |
 | podSecurityContext | object | `{"fsGroup":1883,"runAsGroup":1883,"runAsNonRoot":true,"runAsUser":1883,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod Security Context |
-| replicaCount | int | `1` | Number of Pods |
+| replicaCount | int | `1` | Number of Pods @schema type: integer; nullable |
 | strategy | object | `{"type":"Recreate"}` | The strategy used to replace old Pods by new ones https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy |
 | tolerations | list | `[]` | Tolerations allow the scheduler to schedule pods with matching taints |
 
@@ -35,7 +35,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | config.configMapKey | string | `"mosquitto.conf"` | Key to the ConfigMap-item |
-| config.configMapName | string | `""` | Name of the existing ConfigMap |
+| config.configMapName | string | `""` | Override the ConfigMap-name |
 | config.dynamicValues.allowAnonymous | bool | `true` | Whether to allow anonymous access or not. |
 | config.dynamicValues.httpAPIProtocol | string | `"http_api"` | protocol |
 | config.useExistingConfigMap | bool | `false` | Whether to use an existing ConfigMap instead. Disables `dynamicValues`-specs. |
@@ -56,12 +56,12 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| httpAPIService | object | `{"additionalSpecs":{},"protocol":"TCP","serviceName":"mosquitto-http-api","servicePortName":"http-api-service-port","servicePortNumber":80,"type":"ClusterIP"}` | Specifications for the exposed HTTP-API-Service. Requires `mosquittoContainer.httpAPIPort.enabled: true` |
+| httpAPIService | object | `{"additionalSpecs":{},"serviceName":"mosquitto-http-api","servicePortName":"http-api-service-port","servicePortNumber":80,"servicePortProtocol":"TCP","type":"ClusterIP"}` | Specifications for the exposed HTTP-API-Service. Requires `mosquittoContainer.httpAPIPort.enabled: true` |
 | httpAPIService.additionalSpecs | object | `{}` | Additional specifications for the Service |
-| httpAPIService.protocol | string | `"TCP"` | HTTP-API-Service HTTP-API-port protocol |
 | httpAPIService.serviceName | string | `"mosquitto-http-api"` | Name of the HTTP-API-Service |
 | httpAPIService.servicePortName | string | `"http-api-service-port"` | Name of the HTTP-API-Service HTTP-API-port |
-| httpAPIService.servicePortNumber | int | `80` | Port-number of the HTTP-API-Service HTTP-API-port |
+| httpAPIService.servicePortNumber | int | `80` | Port-number of the HTTP-API-Service HTTP-API-port @schema type: integer |
+| httpAPIService.servicePortProtocol | string | `"TCP"` | HTTP-API-Service HTTP-API-port protocol |
 | httpAPIService.type | string | `"ClusterIP"` | Type of the MQTT-Service resource |
 
 ### mosquitto-Container specifications
@@ -85,7 +85,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | mosquittoContainer.httpAPIPort | object | `{"containerPort":80,"enabled":true,"name":"http-api"}` | HTTP-API-Port specifications |
-| mosquittoContainer.httpAPIPort.containerPort | int | `80` | Exposed port-number of the HTTP-API-Container port |
+| mosquittoContainer.httpAPIPort.containerPort | int | `80` | Exposed port-number of the HTTP-API-Container port @schema type: integer |
 | mosquittoContainer.httpAPIPort.enabled | bool | `true` | Whether to expose the HTTP-API-Container port or not |
 | mosquittoContainer.httpAPIPort.name | string | `"http-api"` | Name of the HTTP-API-Container port |
 
@@ -94,7 +94,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | mosquittoContainer.mqttPort | object | `{"containerPort":1883,"name":"mqtt"}` | MQTT-Port specifications |
-| mosquittoContainer.mqttPort.containerPort | int | `1883` | Exposed port-number of the MQTT-Container port |
+| mosquittoContainer.mqttPort.containerPort | int | `1883` | Exposed port-number of the MQTT-Container port @schema type: integer |
 | mosquittoContainer.mqttPort.name | string | `"mqtt"` | Name of the MQTT-Container port |
 
 ### MQTT-Service specifications
@@ -105,7 +105,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | mqttService.additionalSpecs | object | `{}` | Additional specifications for the Service |
 | mqttService.serviceName | string | `"mosquitto-mqtt"` | Name of the MQTT-Service |
 | mqttService.servicePortName | string | `"mqtt-service-port"` | Name of the MQTT-Service MQTT-port |
-| mqttService.servicePortNumber | int | `1883` | Port-number of the MQTT-Service MQTT-port |
+| mqttService.servicePortNumber | int | `1883` | Port-number of the MQTT-Service MQTT-port @schema type: integer |
 | mqttService.servicePortProtocol | string | `"TCP"` | MQTT-Service MQTT-port protocol |
 | mqttService.type | string | `"ClusterIP"` | Type of the MQTT-Service resource |
 

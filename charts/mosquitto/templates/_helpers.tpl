@@ -67,7 +67,6 @@ See e.g.: https://github.com/bitnami/charts/blob/d9f6e8974fc9c8cbc64146e1632f704
 */}}
 {{- define "mosquitto.validateValues" -}}
 {{- $messages := list -}}
-{{- $messages := append $messages (include "" .) -}}
 {{- $messages := without $messages "" -}}
 {{- $message := join "\n" $messages -}}
 {{- if $message -}}
@@ -87,6 +86,16 @@ true
 {{- end }}
 
 {{/*
+Create boolean whether to create a ConfigMap-resource or not.
+*/}}
+{{- define "mosquitto.createConfigMap" -}}
+{{- $mosquittoConfig := .Values.config -}}
+{{- if not $mosquittoConfig.useExistingConfigMap -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
 Create ConfigMap-Name
 */}}
 {{- define "mosquitto.configMapName" -}}
@@ -95,9 +104,29 @@ Create ConfigMap-Name
 {{- end }}
 
 {{/*
+Create boolean whether to create a PVC-resource or not.
+*/}}
+{{- define "mosquitto.createPVC" -}}
+{{- $persistence := .Values.persistence -}}
+{{- if and $persistence.enabled (not $persistence.useExistingPVC) -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
 Create PVC-Name
 */}}
 {{- define "mosquitto.pvcName" -}}
 {{- $persistence := .Values.persistence -}}
 {{- default (include "mosquitto.fullname" .) $persistence.claimName -}}
+{{- end }}
+
+{{/*
+Create the mosquitto-Container-Image-URL
+*/}}
+{{- define "mosquitto.containerImage" -}}
+{{- $mosquittoContainer := .Values.mosquittoContainer -}}
+{{- $containerImage := .Values.mosquittoContainer.image -}}
+{{- $imageTag := default .Chart.AppVersion $containerImage.tag -}}
+{{- printf "%s:%s" $containerImage.repository $imageTag }}
 {{- end }}

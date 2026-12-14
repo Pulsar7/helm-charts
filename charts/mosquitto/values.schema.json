@@ -1,0 +1,253 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+        "affinity": {
+            "type": "object"
+        },
+        "config": {
+            "type": "object",
+            "properties": {
+                "configMapKey": {
+                    "type": "string"
+                },
+                "configMapName": {
+                    "type": "string"
+                },
+                "dynamicValues": {
+                    "type": "object",
+                    "properties": {
+                        "allowAnonymous": {
+                            "type": "boolean"
+                        },
+                        "httpAPIProtocol": {
+                            "type": "string"
+                        },
+                        "httpDir": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "useExistingConfigMap": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "extraContainers": {
+            "type": "array"
+        },
+        "extraServices": {
+            "type": "object"
+        },
+        "extraVolumes": {
+            "type": "array"
+        },
+        "httpAPIService": {
+            "type": "object",
+            "properties": {
+                "additionalSpecs": {
+                    "type": "object"
+                },
+                "serviceName": {
+                    "type": "string"
+                },
+                "servicePortName": {
+                    "type": "string"
+                },
+                "servicePortNumber": {
+                    "type": "integer"
+                },
+                "servicePortProtocol": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "mosquittoContainer": {
+            "type": "object",
+            "properties": {
+                "extraEnvs": {
+                    "type": "array"
+                },
+                "extraPorts": {
+                    "type": "object"
+                },
+                "extraVolumeMounts": {
+                    "type": "array"
+                },
+                "httpAPIPort": {
+                    "type": "object",
+                    "properties": {
+                        "containerPort": {
+                            "type": "integer"
+                        },
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "name": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "image": {
+                    "type": "object",
+                    "properties": {
+                        "pullPolicy": {
+                            "type": "string"
+                        },
+                        "repository": {
+                            "type": "string"
+                        },
+                        "tag": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "livenessProbe": {
+                    "type": "object"
+                },
+                "mqttPort": {
+                    "type": "object",
+                    "properties": {
+                        "containerPort": {
+                            "type": "integer"
+                        },
+                        "name": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "readinessProbe": {
+                    "type": "object"
+                },
+                "resources": {
+                    "type": "object"
+                },
+                "securityContext": {
+                    "type": "object",
+                    "properties": {
+                        "allowPrivilegeEscalation": {
+                            "type": "boolean"
+                        },
+                        "capabilities": {
+                            "type": "object",
+                            "properties": {
+                                "drop": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        "readOnlyRootFilesystem": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "startupProbe": {
+                    "type": "object"
+                }
+            }
+        },
+        "mqttService": {
+            "type": "object",
+            "properties": {
+                "additionalSpecs": {
+                    "type": "object"
+                },
+                "serviceName": {
+                    "type": "string"
+                },
+                "servicePortName": {
+                    "type": "string"
+                },
+                "servicePortNumber": {
+                    "type": "integer"
+                },
+                "servicePortProtocol": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "nodeSelector": {
+            "type": "object"
+        },
+        "persistence": {
+            "type": "object",
+            "properties": {
+                "claimName": {
+                    "type": "string"
+                },
+                "emptyDirMedium": {
+                    "type": "string"
+                },
+                "emptyDirSizeLimit": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "useExistingPVC": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "podAnnotations": {
+            "type": "object"
+        },
+        "podLabels": {
+            "type": "object"
+        },
+        "podSecurityContext": {
+            "type": "object",
+            "properties": {
+                "fsGroup": {
+                    "type": "integer"
+                },
+                "runAsGroup": {
+                    "type": "integer"
+                },
+                "runAsNonRoot": {
+                    "type": "boolean"
+                },
+                "runAsUser": {
+                    "type": "integer"
+                },
+                "seccompProfile": {
+                    "type": "object",
+                    "properties": {
+                        "type": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "replicaCount": {
+            "type": [
+                "integer",
+                "null"
+            ]
+        },
+        "serviceAccount": {
+            "type": "object"
+        },
+        "strategy": {
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "tolerations": {
+            "type": "array"
+        }
+    }
+}

@@ -2,6 +2,7 @@
 {{- $mosquittoContainerMQTTPort := $mosquittoContainer.mqttPort -}}
 {{- $mosquittoContainerHttpAPIPort := $mosquittoContainer.httpAPIPort -}}
 {{- $mosquittoConfig := .Values.config -}}
+{{- $persistence := .Values.persistence -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,9 +21,6 @@ spec:
         checksum/configmap: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         {{- end }}
         checksum/services: {{ include (print $.Template.BasePath "/services.yaml") . | sha256sum }}
-        {{- if (include "mosquitto.createSecret" .) }}
-        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
-        {{- end }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
