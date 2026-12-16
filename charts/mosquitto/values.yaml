@@ -1,147 +1,417 @@
-replicaCount: 1
-strategyType: Recreate
-
-
+#------------------------------------------------------------------
 #
-# Custom added Helm-Value
-extraPodAnnotations: {}
+# Values for the Custom mosquitto Helm-Chart
+#
+#------------------------------------------------------------------
 
-image:
-  repository: eclipse-mosquitto
-  tag: 1.6.12
-  pullPolicy: IfNotPresent
 
-imagePullSecrets: []
-nameOverride: ""
-fullnameOverride: ""
+# =================================================================
+# ServiceAccount specifications
+# =================================================================
+#
+# -- ServiceAccount specs
+# @section -- ServiceAccount specifications
+serviceAccount: {}
+# e.g.:
+#  create: true
+#  annotations: {}
+#  automount: true
 
-serviceAccount:
-  # Specifies whether a service account should be created
-  create: true
-  # The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
-  name:
 
-service:
-  type: ClusterIP
-  externalTrafficPolicy: Cluster
-  annotations: {}
-    # metallb.universe.tf/allow-shared-ip: pi-hole
-
-ports:
-  mqtt:
-    port: 1883
-    # sets consistent nodePort, required to set service.type=NodePort
-    # nodePort: 31883
-    protocol: TCP
-  websocket:
-    port: 9090
-    protocol: TCP
-
-persistence:
-  enabled: true
-  accessMode: ReadWriteOnce
-  existingClaim: ""
-  mountPath: /mosquitto/data
-  subPath: ""
-  ## database data Persistent Volume Storage Class
-  ## If defined, storageClassName: <storageClass>
-  ## If set to "-", storageClassName: "", which disables dynamic provisioning
-  ## If undefined (the default) or set to null, no storageClassName spec is
-  ##   set, choosing the default provisioner.  (gp2 on AWS, standard on
-  ##   GKE, AWS & OpenStack)
-  ##
-  # storageClass: "-"
-  size: 1Gi
-
-resources: {}
-  # We usually recommend not to specify default resources and to leave this as a conscious
-  # choice for the user. This also increases chances charts run on environments with little
-  # resources, such as Minikube. If you do want to specify resources, uncomment the following
-  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
-  # limits:
-  #   cpu: 100m
-  #   memory: 128Mi
-  # requests:
-  #   cpu: 100m
-  #   memory: 128Mi
-
-podSecurityContext: {}
-  # runAsUser: 1001
-  # fsGroup: 10000
-
-securityContext: {}
-  # runAsUser: 1001
-  # fsGroup: 10000
-
+# =================================================================
+# Pod specifications
+# =================================================================
+#
+# -- Number of Pods
+# @section -- Pod specifications
+# @schema type: integer; nullable
+replicaCount: 1
+#
+# -- The strategy used to replace old Pods by new ones
+# https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+# @section -- Pod specifications
+strategy:
+  type: Recreate
+#
+# -- Pod Security Context
+# @section -- Pod specifications
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1883
+  runAsGroup: 1883
+  fsGroup: 1883
+  #seccompProfile:
+  #  type: RuntimeDefault
+#
+# -- Additional Pod-annotations
+# @section -- Pod specifications
+podAnnotations: {}
+#
+# -- Additional Pod-Labels
+# @section -- Pod specifications
+podLabels: {}
+#
+# -- Additional Volumes
+# @section -- Pod specifications
+extraVolumes: []
+#
+# -- Kubernetes only schedules the Pod onto nodes that have each of the labels you specify
+# @section -- Pod specifications
 nodeSelector: {}
-
+#
+# -- Affinity expand the types of constraints you can define
+# @section -- Pod specifications
+affinity: {}
+#
+# -- Tolerations allow the scheduler to schedule pods with matching taints
+# @section -- Pod specifications
 tolerations: []
 
-affinity: {}
 
-authentication:
-  passwordEntries: ""
-  # To use authentication with mosquitto, you can set a list of password entries to be used.
-  # reference https://mosquitto.org/man/mosquitto_passwd-1.html to generate these entries.
-  # For example:
-  # passwordEntries: |-
-  #   user1:$6$BKzw0RKerxV4Esbj$Uz5slWGB1TiOtYIEokEl0eR1YSEQAdKpcdRYMsLYbwjktlVzdLyGk41YCPGyMLnBePtdwPhkcm8kjGI0R9s57w==
-  #   user2:$6$b5vYuHrSLj48Ii32$NjlbnatIaUQSsNvxxTpawpav6NPyZ8QhGrdEVGtyU1rgEGjNzVGKlstRg29FV6MFTPs/ugPA8D5I5+qRcIMXSg==
-  passwordFilePath: "/etc/mosquitto/passwordfile"
-
-authorization:
-  acls: ""
-  # To use authorizations with mosquitto, you can set a list of per user or pattern-based rules.
-  # reference https://mosquitto.org/man/mosquitto-conf-5.html for further information.
-  # For example:
-  # acls: |-
-      # zigbee2mqtt ACLs
-      # user zigbee2mqtt
-      # topic readwrite zigbee2mqtt/#
-      # topic readwrite homeassistant/#
-      # Tasmota-compatible ACLs
-      # pattern read cmnd/%u/#
-      # pattern write stat/%u/#
-      # pattern write tele/%u/#
-  aclfilePath: "/etc/mosquitto/aclfile"
-
-existingConfigMap: ""
-config: |
-  persistence true
-  persistence_location /mosquitto/data/
-  log_dest stdout
-  listener 1883
-  listener 9090
-  protocol websockets
-
-## Additional volumes.
-extraVolumes: []
-  # - name: tls
-  #   secret:
-  #     secretName: mosquitto-certs
-
-## Additional volumeMounts to the main container.
-extraVolumeMounts: []
-  # - name: tls
-  #   mountPath: /certs
-  #   subPath: cafile
-
-monitoring:
-  podMonitor:
+# =================================================================
+# Container specifications
+# =================================================================
+#
+# -- List of additional init-Containers
+# @section -- Extra-Containers specifications
+#
+# -- List of sidecar-Containers
+# @section -- Extra-Containers specifications
+extraContainers: []
+#
+mosquittoContainer:
+  #
+  # Image specifications of the mosquitto-Container
+  image:
+    #
+    # -- Container-Image-Repository
+    # @section -- mosquitto-Container specifications
+    repository: "eclipse-mosquitto"
+    #
+    # -- Container-Image-Tag (overrides `.Chart.AppVersion`)
+    # @section -- mosquitto-Container specifications
+    tag: ""
+    #
+    # -- Container-Image pull-policy
+    # @section -- mosquitto-Container specifications
+    pullPolicy: IfNotPresent
+  #
+  # -- Container Security Context
+  # @section -- mosquitto-Container specifications
+  securityContext:
+    runAsUser: 1883
+    runAsGroup: 1883
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    #capabilities:
+    #  drop:
+    #    - ALL
+  #
+  # -- Container Resources
+  # @section -- mosquitto-Container specifications
+  resources: {}
+  # e.g.:
+  #  requests:
+  #    memory: 200Mi
+  #    cpu: 100m
+  #  limits:
+  #    memory: 500Mi
+  #    cpu: 500m
+  #
+  # -- MQTT-Port specifications
+  # @section -- mosquitto-Container/ports/mqttPort specifications
+  mqttPort:
+    #
+    # -- Name of the MQTT-Container port
+    # @section -- mosquitto-Container/ports/mqttPort specifications
+    name: "mqtt"
+    #
+    # -- Exposed port-number of the MQTT-Container port
+    # @section -- mosquitto-Container/ports/mqttPort specifications
+    # @schema type: integer
+    containerPort: 1883
+  #
+  # -- HTTP-API-Port specifications
+  # @section -- mosquitto-Container/ports/httpAPIPort specifications
+  httpAPIPort:
+    #
+    # -- Whether to expose the HTTP-API-Container port or not
+    # @section -- mosquitto-Container/ports/httpAPIPort specifications
     enabled: false
-  sidecar:
-    enabled: false
-    port: 9234
-    # nodePort: 32234
-    image:
-      repository: nolte/mosquitto-exporter
-      tag: v0.6.3
-      pullPolicy: IfNotPresent
-    resources:
-      limits:
-        cpu: 300m
-        memory: 128Mi
-      requests:
-        cpu: 100m
-        memory: 64Mi
+    #
+    # -- Name of the HTTP-API-Container port
+    # @section -- mosquitto-Container/ports/httpAPIPort specifications
+    name: "http-api"
+    #
+    # -- Exposed port-number of the HTTP-API-Container port
+    # @section -- mosquitto-Container/ports/httpAPIPort specifications
+    # @schema type: integer
+    containerPort: 9883
+  #
+  # -- Expose additional Container-ports
+  # @section -- mosquitto-Container specifications
+  extraPorts: {}
+  # e.g.:
+  #  additionalPort:
+  #    name: "additional-port"
+  #    containerPort: 1337
+  #
+  # -- Additional Volume-Mounts for Container
+  # @section -- mosquitto-Container specifications
+  extraVolumeMounts: []
+  #
+  # -- Additional arguments for the Container
+  # @section -- mosquitto-Container specifications
+  extraArgs: []
+  #
+  # -- Additional environment variables for the Container
+  # @section -- mosquitto-Container specifications
+  extraEnvs: []
+  #
+  # -- Startup-Probe
+  # @section -- mosquitto-Container specifications
+  startupProbe: {}
+  #
+  # -- Readiness-Probe
+  # @section -- mosquitto-Container specifications
+  readinessProbe: {}
+  #
+  # -- Liveness-Probe
+  # @section -- mosquitto-Container specifications
+  livenessProbe:
+    tcpSocket:
+      port: mqtt
+    initialDelaySeconds: 15
+    periodSeconds: 10
+
+# =================================================================
+# Service specifications
+# =================================================================
+#
+# -- Specification for the exposed MQTT-Service
+# @section -- MQTT-Service specifications
+mqttService:
+  #
+  # -- Name of the MQTT-Service
+  # @section -- MQTT-Service specifications
+  serviceName: "mosquitto-mqtt"
+  #
+  # -- Type of the MQTT-Service resource
+  # @section -- MQTT-Service specifications
+  type: ClusterIP
+  #
+  # -- Name of the MQTT-Service MQTT-port
+  # @section -- MQTT-Service specifications
+  servicePortName: "mqtt-service-port"
+  #
+  # -- Port-number of the MQTT-Service MQTT-port
+  # @section -- MQTT-Service specifications
+  # @schema type: integer
+  servicePortNumber: 1883
+  #
+  # -- MQTT-Service MQTT-port protocol
+  # @section -- MQTT-Service specifications
+  servicePortProtocol: TCP
+  #
+  # -- Additional specifications for the Service
+  # @section -- MQTT-Service specifications
+  additionalSpecs: {}
+#
+# -- Specifications for the exposed HTTP-API-Service.
+# Requires `mosquittoContainer.httpAPIPort.enabled: true`
+# @section -- HTTP-API-Service specifications
+httpAPIService:
+  #
+  # -- Name of the HTTP-API-Service
+  # @section -- HTTP-API-Service specifications
+  serviceName: "mosquitto-http-api"
+  #
+  # -- Type of the MQTT-Service resource
+  # @section -- HTTP-API-Service specifications
+  type: ClusterIP
+  #
+  # -- Name of the HTTP-API-Service HTTP-API-port
+  # @section -- HTTP-API-Service specifications
+  servicePortName: "http-api-service-port"
+  #
+  # -- Port-number of the HTTP-API-Service HTTP-API-port
+  # @section -- HTTP-API-Service specifications
+  # @schema type: integer
+  servicePortNumber: 9883
+  #
+  # -- HTTP-API-Service HTTP-API-port protocol
+  # @section -- HTTP-API-Service specifications
+  servicePortProtocol: TCP
+  #
+  # -- Additional specifications for the Service
+  # @section -- HTTP-API-Service specifications
+  additionalSpecs: {}
+#
+# -- Additional Services
+# @section -- Additional-Service specifications
+extraServices: {}
+# e.g.:
+#  additionalService:
+#    name: "name-of-additional-service"
+#    type: "ClusterIP"
+#    additionalSpecs: {}
+#    ports:
+#      testPort:
+#        name: "service-test-port-name"
+#        portNumber: 1337
+#        targetPort: 1338
+#        protocol: TCP
+
+
+# =================================================================
+# Persistence specifications
+# =================================================================
+dataPersistence:
+  #
+  # -- Whether to enable persistence at all.
+  # EmptyDir gets used when disabled.
+  # @section -- Data-Persistence specifications
+  enabled: false
+  #
+  # -- Whether to use an existing PVC instead.
+  # Ignored when persistence is disabled.
+  # @section -- Data-Persistence specifications
+  useExistingPVC: false
+  #
+  # -- Override the default name for the PVC.
+  # Ignored when persistence is disabled.
+  # @section -- Data-Persistence specifications
+  claimName: ""
+  #
+  # -- Extra specifications for the PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  extraSpecs: {}
+  #
+  # -- StorageClassName of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  storageClassName: {}
+  #
+  # -- resources.requests.storage of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  storageRequest: 1Gi
+  #
+  # -- AccessModes of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  accessModes: ["ReadWriteOnce"]
+  #
+  # -- Size-limit of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Data-Persistence specifications
+  emptyDirSizeLimit: 100Mi
+  #
+  # -- Medium of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Data-Persistence specifications
+  emptyDirMedium: "Memory"
+#
+logPersistence:
+  #
+  # -- Whether to enable persistence at all.
+  # EmptyDir gets used when disabled.
+  # @section -- Log-Persistence specifications
+  enabled: false
+  #
+  # -- Whether to use an existing PVC instead.
+  # Ignored when persistence is disabled.
+  # @section -- Log-Persistence specifications
+  useExistingPVC: false
+  #
+  # -- Override the default name for the PVC.
+  # Ignored when persistence is disabled.
+  # @section -- Log-Persistence specifications
+  claimName: ""
+  #
+  # -- Extra specifications for the PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  extraSpecs: {}
+  #
+  # -- StorageClassName of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  storageClassName: {}
+  #
+  # -- resources.requests.storage of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  storageRequest: 1Gi
+  #
+  # -- AccessModes of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  accessModes: ["ReadWriteOnce"]
+  #
+  # -- Size-limit of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Log-Persistence specifications
+  emptyDirSizeLimit: 100Mi
+  #
+  # -- Medium of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Log-Persistence specifications
+  emptyDirMedium: "Memory"
+
+
+# =================================================================
+# Config-file specifications
+# =================================================================
+#
+# 'mosquitto.conf'
+config:
+  #
+  # -- Whether to use an existing ConfigMap instead.
+  # Disables `dynamicValues`-specs.
+  # @section -- 'mosquitto.conf' specifications
+  useExistingConfigMap: false
+  #
+  # -- Override the ConfigMap-name
+  # @section -- 'mosquitto.conf' specifications
+  configMapName: ""
+  #
+  # -- Key to the ConfigMap-item
+  # @section -- 'mosquitto.conf' specifications
+  configMapKey: "mosquitto.conf"
+  #
+  # Configure existing 'mosquitto.conf' (will be ignored, if `useExistingConfigMap: true`)
+  dynamicValues:
+    #
+    # -- Whether to allow anonymous access or not.
+    # @section -- 'mosquitto.conf' specifications
+    allowAnonymous: true
+    #
+    # -- protocol
+    # @section -- 'mosquitto.conf' specifications
+    httpAPIProtocol: http_api
+    #
+    # http_dir
+    # @section -- 'mosquitto.conf' specifications
+    httpDir: "/usr/share/mosquitto/dashboard"
+    #
+    # log_type
+    # @section -- 'mosquitto.conf' specifications
+    logType: warning
+    #
+    # log_timestamp
+    # @section -- 'mosquitto.conf' specifications
+    logTimestamp: true
+    #
+    # log_timestamp_format
+    # @section -- 'mosquitto.conf' specifications
+    logTimestampFormat: "%Y-%m-%dT%H:%M:%S"

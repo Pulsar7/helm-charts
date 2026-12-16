@@ -1,135 +1,135 @@
+{{- $mosquittoContainer := .Values.mosquittoContainer -}}
+{{- $mosquittoContainerMQTTPort := $mosquittoContainer.mqttPort -}}
+{{- $mosquittoContainerHttpAPIPort := $mosquittoContainer.httpAPIPort -}}
+{{- $mosquittoConfig := .Values.config -}}
+{{- $dataPersistence := .Values.dataPersistence -}}
+{{- $logPersistence := .Values.logPersistence -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "mosquitto.fullname" . }}
+  namespace: {{ .Release.Namespace | quote }}
   labels: {{- include "mosquitto.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
-  strategy:
-    type: {{ .Values.strategyType }}
+  strategy: {{- .Values.strategy | toYaml | nindent 4 }}
   selector:
-    matchLabels: {{- include "mosquitto.selector" . | nindent 6 }}
+    matchLabels: {{- include "mosquitto.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels: {{- include "mosquitto.selector" . | nindent 8 }}
       annotations:
-        checksum/config: {{ include (print .Template.BasePath "/configmap.yaml") . | sha256sum | trunc 63 }}
-        {{- if and .Values.authentication.passwordEntries .Values.authentication.passwordFilePath }}
-        checksum/secret: {{ include (print .Template.BasePath "/secret.yaml") . | sha256sum | trunc 63 }}
+        {{- if (include "mosquitto.createConfigMap" .) }}
+        checksum/configmap: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
         {{- end }}
-        {{- with .Values.extraPodAnnotations }}
+        checksum/services: {{ include (print $.Template.BasePath "/services.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- . | toYaml | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "mosquitto.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
         {{- . | toYaml | nindent 8 }}
         {{- end }}
     spec:
-    {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{ toYaml . | indent 8 | trim }}
-    {{- end }}
-      serviceAccountName: {{ include "mosquitto.serviceAccountName" . }}
-    {{- with .Values.podSecurityContext }}
-      securityContext:
-        {{ toYaml . | indent 8 | trim }}
-    {{- end }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext: {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with .Values.extraInitContainers }}
+      initContainers: {{- . | toYaml | nindent 8 }}
+      {{- end }}
       containers:
-      {{- if .Values.monitoring.sidecar.enabled }}
-        - name: exporter
-          image: "{{ .Values.monitoring.sidecar.image.repository }}:{{ .Values.monitoring.sidecar.image.tag }}"
-          imagePullPolicy: {{ .Values.monitoring.sidecar.image.pullPolicy }}
-          terminationMessagePath: /dev/termination-log
-          terminationMessagePolicy: File
-          args:
-            {{ toYaml .Values.monitoring.sidecar.args | indent 12 | trim }}
-          env:
-            {{ toYaml .Values.monitoring.sidecar.envs | indent 12| trim }}
-          resources:
-            {{ toYaml .Values.monitoring.sidecar.resources | indent 12 | trim }}
-          ports:
-            - containerPort: {{ .Values.monitoring.sidecar.port }}
-              name: prometheus
-              protocol: TCP
-      {{- end }}
-        - name: {{ .Chart.Name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-        {{- with .Values.ports }}
-          ports:
-          {{- range $key, $value := . }}
-            - name: {{ $key }}
-              containerPort: {{ $value.port }}
-              protocol: {{ default "TCP" $value.protocol }}
-          {{- end }}
+      - name: {{ .Chart.Name }}
+        image: {{ include "mosquitto.containerImage" . }}
+        imagePullPolicy: {{ $mosquittoContainer.image.pullPolicy }}
+        ports:
+        - name: {{ $mosquittoContainerMQTTPort.name }}
+          containerPort: {{ $mosquittoContainerMQTTPort.containerPort }}
+        {{- if (include "mosquitto.httpAPIEnabled" .) }}
+        - name: {{ $mosquittoContainerHttpAPIPort.name }}
+          containerPort: {{ $mosquittoContainerHttpAPIPort.containerPort }}
         {{- end }}
-          livenessProbe:
-            tcpSocket:
-              port: websocket
-            initialDelaySeconds: 5
-            periodSeconds: 1
-          readinessProbe:
-            tcpSocket:
-              port: websocket
-            initialDelaySeconds: 3
-            periodSeconds: 3
-        {{- with .Values.securityContext }}
-          securityContext:
-            {{ toYaml . | indent 12 | trim }}
+        {{- range $port := $mosquittoContainer.extraPorts }}
+        - name: {{ $port.name }}
+          containerPort: {{ $port.containerPort }}
         {{- end }}
-        {{- with .Values.resources }}
-          resources:
-            {{ toYaml . | indent 12 | trim }}
+        args:
+        - /usr/sbin/mosquitto
+        - -c 
+        - /etc/mosquitto/conf.d/mosquitto.conf
+        {{- with $mosquittoContainer.extraArgs }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
-          volumeMounts:
-            - name: config
-              mountPath: /mosquitto/config/mosquitto.conf
-              subPath: mosquitto.conf
-            - name: data
-              mountPath: {{ .Values.persistence.mountPath }}
-              subPath: {{ .Values.persistence.subPath }}
-          {{- if and .Values.authentication.passwordEntries .Values.authentication.passwordFilePath }}
-            - name: passwordfile
-              mountPath: {{ .Values.authentication.passwordFilePath }}
-              subPath: passwordfile
-          {{- end }}
-          {{- if and .Values.authorization.acls .Values.authorization.aclfilePath }}
-            - name: aclfile
-              mountPath: {{ .Values.authorization.aclfilePath }}
-              subPath: aclfile
-          {{- end }}
-          {{- with .Values.extraVolumeMounts }}
-            {{ toYaml . | indent 12 | trim }}
-          {{- end }}
-      volumes:
+        {{- with $mosquittoContainer.extraEnvs }}
+        env:
+        {{- . | toYaml | nindent 8 }}
+        {{- end }}
+        {{- with $mosquittoContainer.securityContext }}
+        securityContext: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+        {{- with $mosquittoContainer.resources }}
+        resources: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+        volumeMounts:
         - name: config
-          configMap:
-            name: {{ if .Values.existingConfigMap }}{{ .Values.existingConfigMap }}{{ else }}{{ include "mosquitto.fullname" . }}{{ end }}
+          mountPath: /etc/mosquitto/conf.d
+          readOnly: true
         - name: data
-        {{- if .Values.persistence.enabled }}
-          persistentVolumeClaim:
-            claimName: {{ if .Values.persistence.existingClaim }}{{ .Values.persistence.existingClaim }}{{- else }}{{ include "mosquitto.fullname" . }}{{- end }}
-        {{- else }}
-          emptyDir: {}
+          mountPath: /var/lib/mosquitto
+        - name: log
+          mountPath: /var/log/mosquitto
+        {{- with $mosquittoContainer.extraVolumeMounts }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
-      {{- if and .Values.authentication.passwordEntries .Values.authentication.passwordFilePath }}
-        - name: passwordfile
-          secret:
-            secretName: {{ include "mosquitto.fullname" . }}
+        {{- with $mosquittoContainer.startupProbe }}
+        startupProbe: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+        {{- with $mosquittoContainer.readinessProbe }}
+        readinessProbe: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+        {{- with $mosquittoContainer.livenessProbe }}
+        livenessProbe: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+      {{- with .Values.extraContainers }}
+      {{- . | toYaml | nindent 6 }}
       {{- end }}
-      {{- if and .Values.authorization.acls .Values.authorization.aclfilePath }}
-        - name: aclfile
-          secret:
-            secretName: {{ include "mosquitto.fullname" . }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- . | toYaml | nindent 8 }}
       {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      volumes:
+      - name: config
+        configMap:
+          name: {{ include "mosquitto.configMapName" . }}
+          defaultMode: 0440
+          items:
+          - key: {{ $mosquittoConfig.configMapKey }}
+            path: mosquitto.conf
+      - name: data
+        {{- if $dataPersistence.enabled }}
+        persistentVolumeClaim:
+          claimName: {{ include "mosquitto.dataPVCName" . }}
+        {{- else }}
+        emptyDir:
+          sizeLimit: {{ $dataPersistence.emptyDirSizeLimit }}
+          medium: {{ $dataPersistence.emptyDirMedium }}
+        {{- end }}
+      - name: log
+        {{- if $logPersistence.enabled }}
+        persistentVolumeClaim:
+          claimName: {{ include "mosquitto.logPVCName" . }}
+        {{- else }}
+        emptyDir:
+          sizeLimit: {{ $logPersistence.emptyDirSizeLimit }}
+          medium: {{ $logPersistence.emptyDirMedium }}
+        {{- end }}
       {{- with .Values.extraVolumes }}
-        {{ toYaml . | indent 8 | trim }}
+      {{- . | toYaml | nindent 6 }}
       {{- end }}
-    {{- with .Values.nodeSelector }}
-      nodeSelector:
-        {{ toYaml . | indent 8 | trim }}
-    {{- end }}
-    {{- with .Values.affinity }}
-      affinity:
-        {{ toYaml . | indent 8 | trim }}
-    {{- end }}
-    {{- with .Values.tolerations }}
-      tolerations:
-        {{ toYaml . | indent 8 | trim }}
-    {{- end }}

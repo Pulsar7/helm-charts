@@ -1,0 +1,40 @@
+{{- $dataPersistence := .Values.dataPersistence -}}
+{{- $logPersistence := .Values.logPersistence -}}
+{{- if (include "mosquitto.createPVC" .) }}
+{{- if $dataPersistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "mosquitto.dataPVCName" . }}
+  namespace: {{ .Release.Namespace | quote }}
+spec:
+  accessModes: {{- $dataPersistence.accessModes | toYaml | nindent 2 }}
+  resources:
+    requests:
+      storage: {{ $dataPersistence.storageRequest }}
+  {{- with $dataPersistence.storageClassName }}
+  storageClassName: {{ . }}
+  {{- end }}
+  {{- with $dataPersistence.extraSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- if $logPersistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "mosquitto.logPVCName" . }}
+  namespace: {{ .Release.Namespace | quote }}
+spec:
+  accessModes: {{- $logPersistence.accessModes | toYaml | nindent 2 }}
+  resources:
+    requests:
+      storage: {{ $logPersistence.storageRequest }}
+  {{- with $logPersistence.storageClassName }}
+  storageClassName: {{ . }}
+  {{- end }}
+  {{- with $logPersistence.extraSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- end }}
