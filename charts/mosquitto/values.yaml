@@ -40,8 +40,8 @@ podSecurityContext:
   runAsUser: 1883
   runAsGroup: 1883
   fsGroup: 1883
-  seccompProfile:
-    type: RuntimeDefault
+  #seccompProfile:
+  #  type: RuntimeDefault
 #
 # -- Additional Pod-annotations
 # @section -- Pod specifications
@@ -72,6 +72,9 @@ tolerations: []
 # Container specifications
 # =================================================================
 #
+# -- List of additional init-Containers
+# @section -- Extra-Containers specifications
+#
 # -- List of sidecar-Containers
 # @section -- Extra-Containers specifications
 extraContainers: []
@@ -96,11 +99,13 @@ mosquittoContainer:
   # -- Container Security Context
   # @section -- mosquitto-Container specifications
   securityContext:
+    runAsUser: 1883
+    runAsGroup: 1883
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true
-    capabilities:
-      drop:
-        - ALL
+    #capabilities:
+    #  drop:
+    #    - ALL
   #
   # -- Container Resources
   # @section -- mosquitto-Container specifications
@@ -132,7 +137,7 @@ mosquittoContainer:
     #
     # -- Whether to expose the HTTP-API-Container port or not
     # @section -- mosquitto-Container/ports/httpAPIPort specifications
-    enabled: true
+    enabled: false
     #
     # -- Name of the HTTP-API-Container port
     # @section -- mosquitto-Container/ports/httpAPIPort specifications
@@ -141,7 +146,7 @@ mosquittoContainer:
     # -- Exposed port-number of the HTTP-API-Container port
     # @section -- mosquitto-Container/ports/httpAPIPort specifications
     # @schema type: integer
-    containerPort: 80
+    containerPort: 9883
   #
   # -- Expose additional Container-ports
   # @section -- mosquitto-Container specifications
@@ -154,6 +159,10 @@ mosquittoContainer:
   # -- Additional Volume-Mounts for Container
   # @section -- mosquitto-Container specifications
   extraVolumeMounts: []
+  #
+  # -- Additional arguments for the Container
+  # @section -- mosquitto-Container specifications
+  extraArgs: []
   #
   # -- Additional environment variables for the Container
   # @section -- mosquitto-Container specifications
@@ -169,8 +178,11 @@ mosquittoContainer:
   #
   # -- Liveness-Probe
   # @section -- mosquitto-Container specifications
-  livenessProbe: {}
-
+  livenessProbe:
+    tcpSocket:
+      port: mqtt
+    initialDelaySeconds: 15
+    periodSeconds: 10
 
 # =================================================================
 # Service specifications
@@ -225,7 +237,7 @@ httpAPIService:
   # -- Port-number of the HTTP-API-Service HTTP-API-port
   # @section -- HTTP-API-Service specifications
   # @schema type: integer
-  servicePortNumber: 80
+  servicePortNumber: 9883
   #
   # -- HTTP-API-Service HTTP-API-port protocol
   # @section -- HTTP-API-Service specifications
@@ -254,31 +266,106 @@ extraServices: {}
 # =================================================================
 # Persistence specifications
 # =================================================================
-persistence:
+dataPersistence:
   #
   # -- Whether to enable persistence at all.
   # EmptyDir gets used when disabled.
-  # @section -- Persistence specifications
+  # @section -- Data-Persistence specifications
   enabled: false
   #
   # -- Whether to use an existing PVC instead.
   # Ignored when persistence is disabled.
-  # @section -- Persistence specifications
+  # @section -- Data-Persistence specifications
   useExistingPVC: false
   #
   # -- Override the default name for the PVC.
   # Ignored when persistence is disabled.
-  # @section -- Persistence specifications
+  # @section -- Data-Persistence specifications
   claimName: ""
+  #
+  # -- Extra specifications for the PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  extraSpecs: {}
+  #
+  # -- StorageClassName of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  storageClassName: {}
+  #
+  # -- resources.requests.storage of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  storageRequest: 1Gi
+  #
+  # -- AccessModes of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Data-Persistence specifications
+  accessModes: ["ReadWriteOnce"]
   #
   # -- Size-limit of the emptyDir.
   # Ignored when persistence is enabled.
-  # @section -- Persistence specifications
+  # @section -- Data-Persistence specifications
   emptyDirSizeLimit: 100Mi
   #
   # -- Medium of the emptyDir.
   # Ignored when persistence is enabled.
-  # @section -- Persistence specifications
+  # @section -- Data-Persistence specifications
+  emptyDirMedium: "Memory"
+#
+logPersistence:
+  #
+  # -- Whether to enable persistence at all.
+  # EmptyDir gets used when disabled.
+  # @section -- Log-Persistence specifications
+  enabled: false
+  #
+  # -- Whether to use an existing PVC instead.
+  # Ignored when persistence is disabled.
+  # @section -- Log-Persistence specifications
+  useExistingPVC: false
+  #
+  # -- Override the default name for the PVC.
+  # Ignored when persistence is disabled.
+  # @section -- Log-Persistence specifications
+  claimName: ""
+  #
+  # -- Extra specifications for the PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  extraSpecs: {}
+  #
+  # -- StorageClassName of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  storageClassName: {}
+  #
+  # -- resources.requests.storage of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  storageRequest: 1Gi
+  #
+  # -- AccessModes of PVC.
+  # Ignored when persistence is disabled or
+  # when an existing PVC gets used.
+  # @section -- Log-Persistence specifications
+  accessModes: ["ReadWriteOnce"]
+  #
+  # -- Size-limit of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Log-Persistence specifications
+  emptyDirSizeLimit: 100Mi
+  #
+  # -- Medium of the emptyDir.
+  # Ignored when persistence is enabled.
+  # @section -- Log-Persistence specifications
   emptyDirMedium: "Memory"
 
 
@@ -316,3 +403,15 @@ config:
     # http_dir
     # @section -- 'mosquitto.conf' specifications
     httpDir: "/usr/share/mosquitto/dashboard"
+    #
+    # log_type
+    # @section -- 'mosquitto.conf' specifications
+    logType: warning
+    #
+    # log_timestamp
+    # @section -- 'mosquitto.conf' specifications
+    logTimestamp: true
+    #
+    # log_timestamp_format
+    # @section -- 'mosquitto.conf' specifications
+    logTimestampFormat: "%Y-%m-%dT%H:%M:%S"

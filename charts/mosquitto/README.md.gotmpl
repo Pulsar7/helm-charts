@@ -11,8 +11,6 @@ By default a `mosquitto.conf` gets generated based on the specifications at `con
 
 Disabled by default. You have the option to let the Helm chart create a PersistentVolumeClaim, reference an existing PVC or use no persistence at all and configure an [emptyDir](https://kubernetes.io/docs/reference/storage/volume-types/#emptydir).
 
----
-
 {{ template "chart.valuesSection" . }}
 
 {{ template "helm-docs.versionFooter" . }}

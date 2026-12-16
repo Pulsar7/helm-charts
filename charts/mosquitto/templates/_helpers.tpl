@@ -75,6 +75,16 @@ See e.g.: https://github.com/bitnami/charts/blob/d9f6e8974fc9c8cbc64146e1632f704
 {{- end }}
 
 {{/*
+Create the mosquitto-Container-Image-URL
+*/}}
+{{- define "mosquitto.containerImage" -}}
+{{- $mosquittoContainer := .Values.mosquittoContainer -}}
+{{- $containerImage := .Values.mosquittoContainer.image -}}
+{{- $imageTag := default .Chart.AppVersion $containerImage.tag -}}
+{{- printf "%s:%s" $containerImage.repository $imageTag }}
+{{- end }}
+
+{{/*
 Create boolean whether the HTTP-API is enabled or not.
 */}}
 {{- define "mosquitto.httpAPIEnabled" -}}
@@ -107,26 +117,25 @@ Create ConfigMap-Name
 Create boolean whether to create a PVC-resource or not.
 */}}
 {{- define "mosquitto.createPVC" -}}
-{{- $persistence := .Values.persistence -}}
-{{- if and $persistence.enabled (not $persistence.useExistingPVC) -}}
+{{- $dataPersistence := .Values.dataPersistence -}}
+{{- $logPersistence := .Values.logPersistence -}}
+{{- if or (and $dataPersistence.enabled (not $dataPersistence.useExistingPVC)) (and $logPersistence.enabled (not $logPersistence.useExistingPVC) ) -}}
 true
 {{- end }}
 {{- end }}
 
 {{/*
-Create PVC-Name
+Create Data-PVC-Name
 */}}
-{{- define "mosquitto.pvcName" -}}
-{{- $persistence := .Values.persistence -}}
-{{- default (include "mosquitto.fullname" .) $persistence.claimName -}}
+{{- define "mosquitto.dataPVCName" -}}
+{{- $dataPersistence := .Values.dataPersistence -}}
+{{- default (printf "data-%s" (include "mosquitto.fullname" .)) $dataPersistence.claimName -}}
 {{- end }}
 
 {{/*
-Create the mosquitto-Container-Image-URL
+Create Log-PVC-Name
 */}}
-{{- define "mosquitto.containerImage" -}}
-{{- $mosquittoContainer := .Values.mosquittoContainer -}}
-{{- $containerImage := .Values.mosquittoContainer.image -}}
-{{- $imageTag := default .Chart.AppVersion $containerImage.tag -}}
-{{- printf "%s:%s" $containerImage.repository $imageTag }}
+{{- define "mosquitto.logPVCName" -}}
+{{- $logPersistence := .Values.logPersistence -}}
+{{- default (printf "log-%s" (include "mosquitto.fullname" .)) $logPersistence.claimName -}}
 {{- end }}

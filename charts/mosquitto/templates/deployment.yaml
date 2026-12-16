@@ -2,7 +2,8 @@
 {{- $mosquittoContainerMQTTPort := $mosquittoContainer.mqttPort -}}
 {{- $mosquittoContainerHttpAPIPort := $mosquittoContainer.httpAPIPort -}}
 {{- $mosquittoConfig := .Values.config -}}
-{{- $persistence := .Values.persistence -}}
+{{- $dataPersistence := .Values.dataPersistence -}}
+{{- $logPersistence := .Values.logPersistence -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,12 +23,12 @@ spec:
         {{- end }}
         checksum/services: {{ include (print $.Template.BasePath "/services.yaml") . | sha256sum }}
         {{- with .Values.podAnnotations }}
-        {{- toYaml . | nindent 8 }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
       labels:
         {{- include "mosquitto.labels" . | nindent 8 }}
         {{- with .Values.podLabels }}
-        {{- toYaml . | nindent 8 }}
+        {{- . | toYaml | nindent 8 }}
         {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
@@ -35,6 +36,9 @@ spec:
       {{- end }}
       {{- with .Values.podSecurityContext }}
       securityContext: {{- . | toYaml | nindent 8 }}
+      {{- end }}
+      {{- with .Values.extraInitContainers }}
+      initContainers: {{- . | toYaml | nindent 8 }}
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
@@ -51,8 +55,15 @@ spec:
         - name: {{ $port.name }}
           containerPort: {{ $port.containerPort }}
         {{- end }}
+        args:
+        - /usr/sbin/mosquitto
+        - -c 
+        - /etc/mosquitto/conf.d/mosquitto.conf
+        {{- with $mosquittoContainer.extraArgs }}
+        {{- . | toYaml | nindent 8 }}
+        {{- end }}
+        {{- with $mosquittoContainer.extraEnvs }}
         env:
-        {{- with $mosquittoContainer.env }}
         {{- . | toYaml | nindent 8 }}
         {{- end }}
         {{- with $mosquittoContainer.securityContext }}
@@ -63,10 +74,12 @@ spec:
         {{- end }}
         volumeMounts:
         - name: config
-          mountPath: /mosquitto/config
+          mountPath: /etc/mosquitto/conf.d
           readOnly: true
         - name: data
-          mountPath: /mosquitto/data
+          mountPath: /var/lib/mosquitto
+        - name: log
+          mountPath: /var/log/mosquitto
         {{- with $mosquittoContainer.extraVolumeMounts }}
         {{- . | toYaml | nindent 8 }}
         {{- end }}
@@ -76,7 +89,7 @@ spec:
         {{- with $mosquittoContainer.readinessProbe }}
         readinessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
-        {{- with $mosquittoContainer.livenessProbe -}}
+        {{- with $mosquittoContainer.livenessProbe }}
         livenessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
       {{- with .Values.extraContainers }}
@@ -93,21 +106,29 @@ spec:
       {{- end }}
       volumes:
       - name: config
-        projected:
-          sources:
-          - configMap:
-              name: {{ include "mosquitto.configMapName" . }}
-              items:
-              - key: {{ $mosquittoConfig.configMapKey }}
-                path: mosquitto.conf
+        configMap:
+          name: {{ include "mosquitto.configMapName" . }}
+          defaultMode: 0440
+          items:
+          - key: {{ $mosquittoConfig.configMapKey }}
+            path: mosquitto.conf
       - name: data
-        {{- if $persistence.enabled }}
+        {{- if $dataPersistence.enabled }}
         persistentVolumeClaim:
-          claimName: {{ include "mosquitto.pvcName" . }}
+          claimName: {{ include "mosquitto.dataPVCName" . }}
         {{- else }}
         emptyDir:
-          sizeLimit: {{ $persistence.emptyDirSizeLimit }}
-          medium: {{ $persistence.emptyDirMedium }}
+          sizeLimit: {{ $dataPersistence.emptyDirSizeLimit }}
+          medium: {{ $dataPersistence.emptyDirMedium }}
+        {{- end }}
+      - name: log
+        {{- if $logPersistence.enabled }}
+        persistentVolumeClaim:
+          claimName: {{ include "mosquitto.logPVCName" . }}
+        {{- else }}
+        emptyDir:
+          sizeLimit: {{ $logPersistence.emptyDirSizeLimit }}
+          medium: {{ $logPersistence.emptyDirMedium }}
         {{- end }}
       {{- with .Values.extraVolumes }}
       {{- . | toYaml | nindent 6 }}
