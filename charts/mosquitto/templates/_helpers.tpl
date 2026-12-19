@@ -106,6 +106,16 @@ true
 {{- end }}
 
 {{/*
+Create boolean whether to create a Secret-resource or not.
+*/}}
+{{- define "mosquitto.createSecret" -}}
+{{- $authentication := .Values.authentication -}}
+{{- if and $authentication.enabled (not $authentication.useExistingSecret) -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
 Create ConfigMap-Name
 */}}
 {{- define "mosquitto.configMapName" -}}
@@ -138,4 +148,12 @@ Create Log-PVC-Name
 {{- define "mosquitto.logPVCName" -}}
 {{- $logPersistence := .Values.logPersistence -}}
 {{- default (printf "log-%s" (include "mosquitto.fullname" .)) $logPersistence.claimName -}}
+{{- end }}
+
+{{/*
+Create name of Secret for authentication
+*/}}
+{{- define "mosquitto.authSecretName" -}}
+{{- $authentication := .Values.authentication -}}
+{{- default (printf "%s-auth" (include "mosquitto.fullname" .)) $authentication.secretName -}}
 {{- end }}

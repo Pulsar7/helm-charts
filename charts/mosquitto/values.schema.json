@@ -5,6 +5,23 @@
         "affinity": {
             "type": "object"
         },
+        "authentication": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "secretKey": {
+                    "type": "string"
+                },
+                "secretName": {
+                    "type": "string"
+                },
+                "useExistingSecret": {
+                    "type": "boolean"
+                }
+            }
+        },
         "config": {
             "type": "object",
             "properties": {
@@ -25,10 +42,57 @@
                         },
                         "httpDir": {
                             "type": "string"
+                        },
+                        "logTimestamp": {
+                            "type": "boolean"
+                        },
+                        "logTimestampFormat": {
+                            "type": "string"
+                        },
+                        "logTypes": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
                         }
                     }
                 },
                 "useExistingConfigMap": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "dataPersistence": {
+            "type": "object",
+            "properties": {
+                "accessModes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "claimName": {
+                    "type": "string"
+                },
+                "emptyDirMedium": {
+                    "type": "string"
+                },
+                "emptyDirSizeLimit": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "extraSpecs": {
+                    "type": "object"
+                },
+                "storageClassName": {
+                    "type": "object"
+                },
+                "storageRequest": {
+                    "type": "string"
+                },
+                "useExistingPVC": {
                     "type": "boolean"
                 }
             }
@@ -65,9 +129,47 @@
                 }
             }
         },
+        "logPersistence": {
+            "type": "object",
+            "properties": {
+                "accessModes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "claimName": {
+                    "type": "string"
+                },
+                "emptyDirMedium": {
+                    "type": "string"
+                },
+                "emptyDirSizeLimit": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "extraSpecs": {
+                    "type": "object"
+                },
+                "storageClassName": {
+                    "type": "object"
+                },
+                "storageRequest": {
+                    "type": "string"
+                },
+                "useExistingPVC": {
+                    "type": "boolean"
+                }
+            }
+        },
         "mosquittoContainer": {
             "type": "object",
             "properties": {
+                "extraArgs": {
+                    "type": "array"
+                },
                 "extraEnvs": {
                     "type": "array"
                 },
@@ -106,7 +208,23 @@
                     }
                 },
                 "livenessProbe": {
-                    "type": "object"
+                    "type": "object",
+                    "properties": {
+                        "initialDelaySeconds": {
+                            "type": "integer"
+                        },
+                        "periodSeconds": {
+                            "type": "integer"
+                        },
+                        "tcpSocket": {
+                            "type": "object",
+                            "properties": {
+                                "port": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
                 },
                 "mqttPort": {
                     "type": "object",
@@ -144,6 +262,12 @@
                         },
                         "readOnlyRootFilesystem": {
                             "type": "boolean"
+                        },
+                        "runAsGroup": {
+                            "type": "integer"
+                        },
+                        "runAsUser": {
+                            "type": "integer"
                         }
                     }
                 },
@@ -177,26 +301,6 @@
         },
         "nodeSelector": {
             "type": "object"
-        },
-        "persistence": {
-            "type": "object",
-            "properties": {
-                "claimName": {
-                    "type": "string"
-                },
-                "emptyDirMedium": {
-                    "type": "string"
-                },
-                "emptyDirSizeLimit": {
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "useExistingPVC": {
-                    "type": "boolean"
-                }
-            }
         },
         "podAnnotations": {
             "type": "object"

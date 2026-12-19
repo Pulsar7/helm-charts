@@ -1,0 +1,26 @@
+#------------------------------------------------------------------------------
+#
+# Unittests of the Deployment/Annotations Test-Suite for mosquitto
+#
+# > https://github.com/helm-unittest/helm-unittest/blob/main/DOCUMENT.md
+# 
+#------------------------------------------------------------------------------
+suite: Test Deployment/Annotations
+templates:
+  - templates/deployment.yaml
+  - templates/validation.yaml
+  - templates/configmap.yaml
+  - templates/services.yaml
+  - templates/secrets.yaml
+tests:
+  - it: should render Deployment with default Configmap
+    template: templates/deployment.yaml
+    set:
+      config.useExistingConfigMap: false
+    asserts:
+      - isKind:
+          of: Deployment
+      - exists:
+          path: spec.template.metadata.annotations["checksum/configmap"]
+      - exists:
+          path: spec.template.metadata.annotations["checksum/services"]

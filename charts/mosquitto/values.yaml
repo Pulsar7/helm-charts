@@ -40,8 +40,8 @@ podSecurityContext:
   runAsUser: 1883
   runAsGroup: 1883
   fsGroup: 1883
-  #seccompProfile:
-  #  type: RuntimeDefault
+  seccompProfile:
+    type: RuntimeDefault
 #
 # -- Additional Pod-annotations
 # @section -- Pod specifications
@@ -103,9 +103,9 @@ mosquittoContainer:
     runAsGroup: 1883
     allowPrivilegeEscalation: false
     readOnlyRootFilesystem: true
-    #capabilities:
-    #  drop:
-    #    - ALL
+    capabilities:
+      drop:
+        - ALL
   #
   # -- Container Resources
   # @section -- mosquitto-Container specifications
@@ -174,7 +174,11 @@ mosquittoContainer:
   #
   # -- Readiness-Probe
   # @section -- mosquitto-Container specifications
-  readinessProbe: {}
+  readinessProbe:
+    tcpSocket:
+      port: mqtt
+    initialDelaySeconds: 15
+    periodSeconds: 10
   #
   # -- Liveness-Probe
   # @section -- mosquitto-Container specifications
@@ -370,6 +374,30 @@ logPersistence:
 
 
 # =================================================================
+# Authentication specifications
+# =================================================================
+#
+authentication:
+  #
+  # -- Enable password-based authentication
+  # @section -- Authentication specifications
+  enabled: false
+  #
+  # -- Use an existing Secret that contains the
+  # password-file
+  # @section -- Authentication specifications
+  useExistingSecret: false
+  #
+  # -- Override the default Secret-Name
+  # @section -- Authentication specifications
+  secretName: ""
+  #
+  # -- Item-Key to password-file at the Secret
+  # @section -- Authentication specifications
+  secretKey: "password-file"
+
+
+# =================================================================
 # Config-file specifications
 # =================================================================
 #
@@ -394,7 +422,7 @@ config:
     #
     # -- Whether to allow anonymous access or not.
     # @section -- 'mosquitto.conf' specifications
-    allowAnonymous: true
+    allowAnonymous: false
     #
     # -- protocol
     # @section -- 'mosquitto.conf' specifications
@@ -404,9 +432,9 @@ config:
     # @section -- 'mosquitto.conf' specifications
     httpDir: "/usr/share/mosquitto/dashboard"
     #
-    # log_type
+    # log_types
     # @section -- 'mosquitto.conf' specifications
-    logType: warning
+    logTypes: ["error", "warning"]
     #
     # log_timestamp
     # @section -- 'mosquitto.conf' specifications
