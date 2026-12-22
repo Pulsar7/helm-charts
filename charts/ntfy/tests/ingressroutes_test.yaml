@@ -12,7 +12,7 @@ tests:
   - it: should render no IngressRoute with disabled httpIngressRoute and extraIngressRoutes
     set:
       httpIngressRoute.enabled: false
-      extraIngressRoutes: null
+      extraIngressRoutes: {}
     asserts:
       - notExists:
           path: apiVersion
