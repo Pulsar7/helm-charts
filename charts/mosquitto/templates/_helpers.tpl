@@ -118,9 +118,9 @@ true
 {{/*
 Create ConfigMap-Name
 */}}
-{{- define "mosquitto.configFileMapName" -}}
+{{- define "mosquitto.configMapName" -}}
 {{- $mosquittoConfig := .Values.configFile -}}
-{{- default (include "mosquitto.fullname" .) $mosquittoConfig.configFileMapName -}}
+{{- default (include "mosquitto.fullname" .) $mosquittoConfig.configMapName -}}
 {{- end }}
 
 {{/*

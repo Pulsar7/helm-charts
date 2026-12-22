@@ -24,7 +24,6 @@ serviceAccount: {}
 #
 # -- Number of Pods
 # @section -- Pod specifications
-# @schema type: integer; nullable
 replicaCount: 1
 #
 # -- The strategy used to replace old Pods by new ones
@@ -128,7 +127,6 @@ mosquittoContainer:
     #
     # -- Exposed port-number of the MQTT-Container port
     # @section -- mosquitto-Container/ports/mqttPort specifications
-    # @schema type: integer
     containerPort: 1883
   #
   # -- HTTP-API-Port specifications
@@ -145,7 +143,6 @@ mosquittoContainer:
     #
     # -- Exposed port-number of the HTTP-API-Container port
     # @section -- mosquitto-Container/ports/httpAPIPort specifications
-    # @schema type: integer
     containerPort: 9883
   #
   # -- Expose additional Container-ports
@@ -210,7 +207,6 @@ mqttService:
   #
   # -- Port-number of the MQTT-Service MQTT-port
   # @section -- MQTT-Service specifications
-  # @schema type: integer
   servicePortNumber: 1883
   #
   # -- MQTT-Service MQTT-port protocol
@@ -240,7 +236,6 @@ httpAPIService:
   #
   # -- Port-number of the HTTP-API-Service HTTP-API-port
   # @section -- HTTP-API-Service specifications
-  # @schema type: integer
   servicePortNumber: 9883
   #
   # -- HTTP-API-Service HTTP-API-port protocol
@@ -430,11 +425,11 @@ configFile:
   #
   # -- Override the ConfigMap-name
   # @section -- 'mosquitto.conf' specifications
-  configFileMapName: ""
+  configMapName: ""
   #
   # -- Key to the ConfigMap-item
   # @section -- 'mosquitto.conf' specifications
-  configFileMapKey: "mosquitto.conf"
+  configMapKey: "mosquitto.conf"
   #
   # Configure existing 'mosquitto.conf' (will be ignored, if `useExistingConfigMap: true`)
   dynamicValues:
@@ -447,18 +442,18 @@ configFile:
     # @section -- 'mosquitto.conf' specifications
     httpAPIProtocol: http_api
     #
-    # http_dir
+    # -- http_dir
     # @section -- 'mosquitto.conf' specifications
     httpDir: "/usr/share/mosquitto/dashboard"
     #
-    # log_types
+    # -- log_types
     # @section -- 'mosquitto.conf' specifications
     logTypes: ["error", "warning"]
     #
-    # log_timestamp
+    # -- log_timestamp
     # @section -- 'mosquitto.conf' specifications
     logTimestamp: true
     #
-    # log_timestamp_format
+    # -- log_timestamp_format
     # @section -- 'mosquitto.conf' specifications
-    logTimestampFormat: "%Y-%m-%dT%H:%M:%S" 
+    logTimestampFormat: "%Y-%m-%dT%H:%M:%S"

@@ -79,7 +79,7 @@ spec:
         resources: {{- . | toYaml | nindent 10 }}
         {{- end }}
         volumeMounts:
-        - name: configFile
+        - name: ro-config
           mountPath: /etc/mosquitto/conf.d
           readOnly: true
         - name: data
@@ -116,12 +116,12 @@ spec:
       tolerations: {{- . | toYaml | nindent 8 }}
       {{- end }}
       volumes:
-      - name: configFile
-        configFileMap:
-          name: {{ include "mosquitto.configFileMapName" . }}
+      - name: ro-config
+        configMap:
+          name: {{ include "mosquitto.configMapName" . }}
           defaultMode: 0440
           items:
-          - key: {{ $mosquittoConfig.configFileMapKey }}
+          - key: {{ $mosquittoConfig.configMapKey }}
             path: mosquitto.conf
       - name: data
         {{- if $dataPersistence.enabled }}
