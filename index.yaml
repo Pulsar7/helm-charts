@@ -189,6 +189,16 @@ entries:
     version: 0.1.0
   ntfy:
   - apiVersion: v2
+    appVersion: v2.38.4
+    created: "2026-12-22T12:17:18.375066737Z"
+    description: Custom Helm chart to deploy ntfy
+    digest: fddebd41f983b4387d0910eeb53ac1cb3732ba3354a799744374c85dddc97566
+    name: ntfy
+    type: application
+    urls:
+    - https://github.com/Pulsar7/helm-charts/releases/download/ntfy-0.4.0-alpha/ntfy-0.4.0-alpha.tgz
+    version: 0.4.0-alpha
+  - apiVersion: v2
     appVersion: v2.37.2
     created: "2026-11-15T00:22:30.232054079Z"
     description: Helm chart to deploy ntfy
@@ -599,4 +609,4 @@ entries:
     urls:
     - https://github.com/Pulsar7/helm-charts/releases/download/radicale-0.1.6-alpha/radicale-0.1.6-alpha.tgz
     version: 0.1.6-alpha
-generated: "2026-12-14T00:02:03.910074425Z"
+generated: "2026-12-22T12:17:18.375304391Z"
