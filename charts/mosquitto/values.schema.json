@@ -1,0 +1,822 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "properties": {
+    "affinity": {
+      "description": "\nAffinity expand the types of constraints you can define",
+      "required": [],
+      "title": "affinity",
+      "type": "object"
+    },
+    "authentication": {
+      "additionalProperties": false,
+      "description": "=================================================================\nAuthentication specifications\n=================================================================\n",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "\nEnable password-based authentication",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "secretKey": {
+          "default": "password-file",
+          "description": "\nItem-Key to password-file at the Secret",
+          "title": "secretKey",
+          "type": "string"
+        },
+        "secretName": {
+          "default": "",
+          "description": "\nOverride the default Secret-Name",
+          "title": "secretName",
+          "type": "string"
+        },
+        "useExistingSecret": {
+          "default": false,
+          "description": "\nUse an existing Secret that contains the\npassword-file",
+          "title": "useExistingSecret",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "useExistingSecret",
+        "secretName",
+        "secretKey"
+      ],
+      "title": "authentication",
+      "type": "object"
+    },
+    "configFile": {
+      "additionalProperties": false,
+      "description": "=================================================================\nConfig-file specifications\n=================================================================\n\n'mosquitto.conf'",
+      "properties": {
+        "configMapKey": {
+          "default": "mosquitto.conf",
+          "description": "\nKey to the ConfigMap-item",
+          "title": "configMapKey",
+          "type": "string"
+        },
+        "configMapName": {
+          "default": "",
+          "description": "\nOverride the ConfigMap-name",
+          "title": "configMapName",
+          "type": "string"
+        },
+        "dynamicValues": {
+          "additionalProperties": false,
+          "description": "\nConfigure existing 'mosquitto.conf' (will be ignored, if `useExistingConfigMap: true`)",
+          "properties": {
+            "allowAnonymous": {
+              "default": false,
+              "description": "\nWhether to allow anonymous access or not",
+              "title": "allowAnonymous",
+              "type": "boolean"
+            },
+            "httpAPIProtocol": {
+              "default": "http_api",
+              "description": "\nprotocol",
+              "title": "httpAPIProtocol",
+              "type": "string"
+            },
+            "httpDir": {
+              "default": "/usr/share/mosquitto/dashboard",
+              "description": "\nhttp_dir",
+              "title": "httpDir",
+              "type": "string"
+            },
+            "logTimestamp": {
+              "default": true,
+              "description": "\nlog_timestamp",
+              "title": "logTimestamp",
+              "type": "boolean"
+            },
+            "logTimestampFormat": {
+              "default": "%Y-%m-%dT%H:%M:%S",
+              "description": "\nlog_timestamp_format",
+              "title": "logTimestampFormat",
+              "type": "string"
+            },
+            "logTypes": {
+              "description": "\nlog_types",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "logTypes",
+              "type": "array"
+            }
+          },
+          "required": [
+            "allowAnonymous",
+            "httpAPIProtocol",
+            "httpDir",
+            "logTypes",
+            "logTimestamp",
+            "logTimestampFormat"
+          ],
+          "title": "dynamicValues",
+          "type": "object"
+        },
+        "useExistingConfigMap": {
+          "default": false,
+          "description": "\nWhether to use an existing ConfigMap instead.\nDisables `dynamicValues`-specs.",
+          "title": "useExistingConfigMap",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "useExistingConfigMap",
+        "configMapName",
+        "configMapKey",
+        "dynamicValues"
+      ],
+      "title": "configFile",
+      "type": "object"
+    },
+    "dataPersistence": {
+      "additionalProperties": false,
+      "description": "=================================================================\nPersistence specifications\n=================================================================",
+      "properties": {
+        "accessModes": {
+          "description": "\nAccessModes of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              }
+            ],
+            "required": []
+          },
+          "title": "accessModes",
+          "type": "array"
+        },
+        "claimName": {
+          "default": "",
+          "description": "\nOverride the default name for the PVC.\nIgnored when persistence is disabled.",
+          "title": "claimName",
+          "type": "string"
+        },
+        "emptyDirMedium": {
+          "default": "Memory",
+          "description": "\nMedium of the emptyDir.\nIgnored when persistence is enabled.",
+          "title": "emptyDirMedium",
+          "type": "string"
+        },
+        "emptyDirSizeLimit": {
+          "default": "100Mi",
+          "description": "\nSize-limit of the emptyDir.\nIgnored when persistence is enabled.",
+          "title": "emptyDirSizeLimit",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "\nWhether to enable persistence at all.\nEmptyDir gets used when disabled.",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "extraSpecs": {
+          "description": "\nExtra specifications for the PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "required": [],
+          "title": "extraSpecs",
+          "type": "object"
+        },
+        "storageClassName": {
+          "description": "\nStorageClassName of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "required": [],
+          "title": "storageClassName",
+          "type": "object"
+        },
+        "storageRequest": {
+          "default": "1Gi",
+          "description": "\nresources.requests.storage of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "title": "storageRequest",
+          "type": "string"
+        },
+        "useExistingPVC": {
+          "default": false,
+          "description": "\nWhether to use an existing PVC instead.\nIgnored when persistence is disabled.",
+          "title": "useExistingPVC",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "useExistingPVC",
+        "claimName",
+        "extraSpecs",
+        "storageClassName",
+        "storageRequest",
+        "accessModes",
+        "emptyDirSizeLimit",
+        "emptyDirMedium"
+      ],
+      "title": "dataPersistence",
+      "type": "object"
+    },
+    "extraContainers": {
+      "description": "=================================================================\nContainer specifications\n=================================================================\n\nList of additional init-Containers\n\nList of sidecar-Containers",
+      "items": {
+        "required": []
+      },
+      "title": "extraContainers",
+      "type": "array"
+    },
+    "extraServices": {
+      "description": "\nAdditional Services",
+      "required": [],
+      "title": "extraServices",
+      "type": "object"
+    },
+    "extraVolumes": {
+      "description": "\nAdditional Volumes",
+      "items": {
+        "required": []
+      },
+      "title": "extraVolumes",
+      "type": "array"
+    },
+    "global": {
+      "description": "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
+      "required": [],
+      "title": "global",
+      "type": "object"
+    },
+    "httpAPIService": {
+      "additionalProperties": false,
+      "description": "\nSpecifications for the exposed HTTP-API-Service.\nRequires `mosquittoContainer.httpAPIPort.enabled: true`",
+      "properties": {
+        "additionalSpecs": {
+          "description": "\nAdditional specifications for the Service",
+          "required": [],
+          "title": "additionalSpecs",
+          "type": "object"
+        },
+        "serviceName": {
+          "default": "mosquitto-http-api",
+          "description": "\nName of the HTTP-API-Service",
+          "title": "serviceName",
+          "type": "string"
+        },
+        "servicePortName": {
+          "default": "http-api-service-port",
+          "description": "\nName of the HTTP-API-Service HTTP-API-port",
+          "title": "servicePortName",
+          "type": "string"
+        },
+        "servicePortNumber": {
+          "default": 9883,
+          "description": "\nPort-number of the HTTP-API-Service HTTP-API-port",
+          "title": "servicePortNumber",
+          "type": "integer"
+        },
+        "servicePortProtocol": {
+          "default": "TCP",
+          "description": "\nHTTP-API-Service HTTP-API-port protocol",
+          "title": "servicePortProtocol",
+          "type": "string"
+        },
+        "type": {
+          "default": "ClusterIP",
+          "description": "\nType of the MQTT-Service resource",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serviceName",
+        "type",
+        "servicePortName",
+        "servicePortNumber",
+        "servicePortProtocol",
+        "additionalSpecs"
+      ],
+      "title": "httpAPIService",
+      "type": "object"
+    },
+    "logPersistence": {
+      "additionalProperties": false,
+      "properties": {
+        "accessModes": {
+          "description": "\nAccessModes of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              }
+            ],
+            "required": []
+          },
+          "title": "accessModes",
+          "type": "array"
+        },
+        "claimName": {
+          "default": "",
+          "description": "\nOverride the default name for the PVC.\nIgnored when persistence is disabled.",
+          "title": "claimName",
+          "type": "string"
+        },
+        "emptyDirMedium": {
+          "default": "Memory",
+          "description": "\nMedium of the emptyDir.\nIgnored when persistence is enabled.",
+          "title": "emptyDirMedium",
+          "type": "string"
+        },
+        "emptyDirSizeLimit": {
+          "default": "100Mi",
+          "description": "\nSize-limit of the emptyDir.\nIgnored when persistence is enabled.",
+          "title": "emptyDirSizeLimit",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "\nWhether to enable persistence at all.\nEmptyDir gets used when disabled.",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "extraSpecs": {
+          "description": "\nExtra specifications for the PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "required": [],
+          "title": "extraSpecs",
+          "type": "object"
+        },
+        "storageClassName": {
+          "description": "\nStorageClassName of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "required": [],
+          "title": "storageClassName",
+          "type": "object"
+        },
+        "storageRequest": {
+          "default": "1Gi",
+          "description": "\nresources.requests.storage of PVC.\nIgnored when persistence is disabled or\nwhen an existing PVC gets used.",
+          "title": "storageRequest",
+          "type": "string"
+        },
+        "useExistingPVC": {
+          "default": false,
+          "description": "\nWhether to use an existing PVC instead.\nIgnored when persistence is disabled.",
+          "title": "useExistingPVC",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "useExistingPVC",
+        "claimName",
+        "extraSpecs",
+        "storageClassName",
+        "storageRequest",
+        "accessModes",
+        "emptyDirSizeLimit",
+        "emptyDirMedium"
+      ],
+      "title": "logPersistence",
+      "type": "object"
+    },
+    "mosquittoContainer": {
+      "additionalProperties": false,
+      "properties": {
+        "extraArgs": {
+          "description": "\nAdditional arguments for the Container",
+          "items": {
+            "required": []
+          },
+          "title": "extraArgs",
+          "type": "array"
+        },
+        "extraEnvs": {
+          "description": "\nAdditional environment variables for the Container",
+          "items": {
+            "required": []
+          },
+          "title": "extraEnvs",
+          "type": "array"
+        },
+        "extraPorts": {
+          "description": "\nExpose additional Container-ports",
+          "required": [],
+          "title": "extraPorts",
+          "type": "object"
+        },
+        "extraVolumeMounts": {
+          "description": "e.g.:\n additionalPort:\n   name: \"additional-port\"\n   containerPort: 1337\n\nAdditional Volume-Mounts for Container",
+          "items": {
+            "required": []
+          },
+          "title": "extraVolumeMounts",
+          "type": "array"
+        },
+        "httpAPIPort": {
+          "additionalProperties": false,
+          "description": "\nHTTP-API-Port specifications",
+          "properties": {
+            "containerPort": {
+              "default": 9883,
+              "description": "\nExposed port-number of the HTTP-API-Container port",
+              "title": "containerPort",
+              "type": "integer"
+            },
+            "enabled": {
+              "default": false,
+              "description": "\nWhether to expose the HTTP-API-Container port or not",
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "name": {
+              "default": "http-api",
+              "description": "\nName of the HTTP-API-Container port",
+              "title": "name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "enabled",
+            "name",
+            "containerPort"
+          ],
+          "title": "httpAPIPort",
+          "type": "object"
+        },
+        "image": {
+          "additionalProperties": false,
+          "description": "\nImage specifications of the mosquitto-Container",
+          "properties": {
+            "pullPolicy": {
+              "default": "IfNotPresent",
+              "description": "\nContainer-Image pull-policy",
+              "title": "pullPolicy",
+              "type": "string"
+            },
+            "repository": {
+              "default": "eclipse-mosquitto",
+              "description": "\nContainer-Image-Repository",
+              "title": "repository",
+              "type": "string"
+            },
+            "tag": {
+              "default": "",
+              "description": "\nContainer-Image-Tag (overrides `.Chart.AppVersion`)",
+              "title": "tag",
+              "type": "string"
+            }
+          },
+          "required": [
+            "repository",
+            "tag",
+            "pullPolicy"
+          ],
+          "title": "image",
+          "type": "object"
+        },
+        "livenessProbe": {
+          "description": " tcpSocket:\n   port: mqtt\n initialDelaySeconds: 15\n periodSeconds: 10\n\nLiveness-Probe",
+          "required": [],
+          "title": "livenessProbe",
+          "type": "object"
+        },
+        "mqttPort": {
+          "additionalProperties": false,
+          "description": "e.g.:\n requests:\n   memory: 200Mi\n   cpu: 100m\n limits:\n   memory: 500Mi\n   cpu: 500m\n\nMQTT-Port specifications",
+          "properties": {
+            "containerPort": {
+              "default": 1883,
+              "description": "\nExposed port-number of the MQTT-Container port",
+              "title": "containerPort",
+              "type": "integer"
+            },
+            "name": {
+              "default": "mqtt",
+              "description": "\nName of the MQTT-Container port",
+              "title": "name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "containerPort"
+          ],
+          "title": "mqttPort",
+          "type": "object"
+        },
+        "readinessProbe": {
+          "description": "\nReadiness-Probe",
+          "required": [],
+          "title": "readinessProbe",
+          "type": "object"
+        },
+        "resources": {
+          "description": "\nContainer Resources",
+          "required": [],
+          "title": "resources",
+          "type": "object"
+        },
+        "securityContext": {
+          "additionalProperties": false,
+          "description": "\nContainer Security Context",
+          "properties": {
+            "allowPrivilegeEscalation": {
+              "default": false,
+              "title": "allowPrivilegeEscalation",
+              "type": "boolean"
+            },
+            "capabilities": {
+              "additionalProperties": false,
+              "properties": {
+                "drop": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "required": []
+                  },
+                  "title": "drop",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "drop"
+              ],
+              "title": "capabilities",
+              "type": "object"
+            },
+            "readOnlyRootFilesystem": {
+              "default": true,
+              "title": "readOnlyRootFilesystem",
+              "type": "boolean"
+            },
+            "runAsGroup": {
+              "default": 1883,
+              "title": "runAsGroup",
+              "type": "integer"
+            },
+            "runAsUser": {
+              "default": 1883,
+              "title": "runAsUser",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "runAsUser",
+            "runAsGroup",
+            "allowPrivilegeEscalation",
+            "readOnlyRootFilesystem",
+            "capabilities"
+          ],
+          "title": "securityContext",
+          "type": "object"
+        },
+        "startupProbe": {
+          "description": "\nStartup-Probe",
+          "required": [],
+          "title": "startupProbe",
+          "type": "object"
+        }
+      },
+      "required": [
+        "image",
+        "securityContext",
+        "resources",
+        "mqttPort",
+        "httpAPIPort",
+        "extraPorts",
+        "extraVolumeMounts",
+        "extraArgs",
+        "extraEnvs",
+        "startupProbe",
+        "readinessProbe",
+        "livenessProbe"
+      ],
+      "title": "mosquittoContainer",
+      "type": "object"
+    },
+    "mqttService": {
+      "additionalProperties": false,
+      "description": "=================================================================\nService specifications\n=================================================================\n\nSpecification for the exposed MQTT-Service",
+      "properties": {
+        "additionalSpecs": {
+          "description": "\nAdditional specifications for the Service",
+          "required": [],
+          "title": "additionalSpecs",
+          "type": "object"
+        },
+        "serviceName": {
+          "default": "mosquitto-mqtt",
+          "description": "\nName of the MQTT-Service",
+          "title": "serviceName",
+          "type": "string"
+        },
+        "servicePortName": {
+          "default": "mqtt-service-port",
+          "description": "\nName of the MQTT-Service MQTT-port",
+          "title": "servicePortName",
+          "type": "string"
+        },
+        "servicePortNumber": {
+          "default": 1883,
+          "description": "\nPort-number of the MQTT-Service MQTT-port",
+          "title": "servicePortNumber",
+          "type": "integer"
+        },
+        "servicePortProtocol": {
+          "default": "TCP",
+          "description": "\nMQTT-Service MQTT-port protocol",
+          "title": "servicePortProtocol",
+          "type": "string"
+        },
+        "type": {
+          "default": "ClusterIP",
+          "description": "\nType of the MQTT-Service resource",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serviceName",
+        "type",
+        "servicePortName",
+        "servicePortNumber",
+        "servicePortProtocol",
+        "additionalSpecs"
+      ],
+      "title": "mqttService",
+      "type": "object"
+    },
+    "nodeSelector": {
+      "description": "\nKubernetes only schedules the Pod onto nodes that have each of the labels you specify",
+      "required": [],
+      "title": "nodeSelector",
+      "type": "object"
+    },
+    "podAnnotations": {
+      "description": "\nAdditional Pod-annotations",
+      "required": [],
+      "title": "podAnnotations",
+      "type": "object"
+    },
+    "podLabels": {
+      "description": "\nAdditional Pod-Labels",
+      "required": [],
+      "title": "podLabels",
+      "type": "object"
+    },
+    "podSecurityContext": {
+      "additionalProperties": false,
+      "description": "\nPod Security Context",
+      "properties": {
+        "fsGroup": {
+          "default": 1883,
+          "title": "fsGroup",
+          "type": "integer"
+        },
+        "runAsGroup": {
+          "default": 1883,
+          "title": "runAsGroup",
+          "type": "integer"
+        },
+        "runAsNonRoot": {
+          "default": true,
+          "title": "runAsNonRoot",
+          "type": "boolean"
+        },
+        "runAsUser": {
+          "default": 1883,
+          "title": "runAsUser",
+          "type": "integer"
+        },
+        "seccompProfile": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "default": "RuntimeDefault",
+              "title": "type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "title": "seccompProfile",
+          "type": "object"
+        }
+      },
+      "required": [
+        "runAsNonRoot",
+        "runAsUser",
+        "runAsGroup",
+        "fsGroup",
+        "seccompProfile"
+      ],
+      "title": "podSecurityContext",
+      "type": "object"
+    },
+    "replicaCount": {
+      "default": 1,
+      "description": "=================================================================\nPod specifications\n=================================================================\n\nNumber of Pods",
+      "title": "replicaCount",
+      "type": "integer"
+    },
+    "serviceAccount": {
+      "description": "=================================================================\nServiceAccount specifications\n=================================================================\n\nServiceAccount specs",
+      "required": [],
+      "title": "serviceAccount",
+      "type": "object"
+    },
+    "strategy": {
+      "additionalProperties": false,
+      "description": "\nThe strategy used to replace old Pods by new ones\nhttps://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy",
+      "properties": {
+        "type": {
+          "default": "Recreate",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "strategy",
+      "type": "object"
+    },
+    "tls": {
+      "additionalProperties": false,
+      "description": "=================================================================\nTLS specifications\n=================================================================\n",
+      "properties": {
+        "certFileSecretKey": {
+          "default": "tls.crt",
+          "description": "\ncertfile",
+          "title": "certFileSecretKey",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "\nEnable TLS-termination at listeners",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "keyFileSecretKey": {
+          "default": "tls.key",
+          "description": "\nkeyfile",
+          "title": "keyFileSecretKey",
+          "type": "string"
+        },
+        "secretName": {
+          "default": "",
+          "description": "\nOverride default name of Secret",
+          "title": "secretName",
+          "type": "string"
+        },
+        "useExistingSecret": {
+          "default": false,
+          "description": "\nUse an existing Secret",
+          "title": "useExistingSecret",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled",
+        "useExistingSecret",
+        "secretName",
+        "certFileSecretKey",
+        "keyFileSecretKey"
+      ],
+      "title": "tls",
+      "type": "object"
+    },
+    "tolerations": {
+      "description": "\nTolerations allow the scheduler to schedule pods with matching taints",
+      "items": {
+        "required": []
+      },
+      "title": "tolerations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "serviceAccount",
+    "replicaCount",
+    "strategy",
+    "podSecurityContext",
+    "podAnnotations",
+    "podLabels",
+    "extraVolumes",
+    "nodeSelector",
+    "affinity",
+    "tolerations",
+    "extraContainers",
+    "mosquittoContainer",
+    "mqttService",
+    "httpAPIService",
+    "extraServices",
+    "dataPersistence",
+    "logPersistence",
+    "authentication",
+    "tls",
+    "configFile"
+  ],
+  "type": "object"
+}

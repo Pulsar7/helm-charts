@@ -1,0 +1,70 @@
+{{- $mqttService := .Values.mqttService -}}
+{{- $httpAPIService := .Values.httpAPIService -}}
+{{- $extraServices := .Values.extraServices -}}
+{{- $mosquittoContainer := .Values.mosquittoContainer -}}
+{{- $mosquittoContainerMQTTPort := $mosquittoContainer.mqttPort -}}
+{{- $mosquittoContainerHttpAPIPort := $mosquittoContainer.httpAPIPort -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $mqttService.serviceName }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels: {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "mosquitto.selectorLabels" . | nindent 4 }}
+  type: {{ $mqttService.type }}
+  ports:
+  - protocol: {{ $mqttService.servicePortProtocol }}
+    port: {{ $mqttService.servicePortNumber }}
+    targetPort: {{ $mosquittoContainerMQTTPort.containerPort }}
+    name: {{ $mqttService.servicePortName }}
+  {{- with $mqttService.additionalSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- if (include "mosquitto.httpAPIEnabled" .) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $httpAPIService.serviceName }}
+  namespace: {{ .Release.Namespace | quote }}
+  labels: {{- include "mosquitto.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "mosquitto.selectorLabels" . | nindent 4 }}
+  type: {{ $httpAPIService.type }}
+  ports:
+  - protocol: {{ $httpAPIService.servicePortProtocol }}
+    port: {{ $httpAPIService.servicePortNumber }}
+    targetPort: {{ $mosquittoContainerHttpAPIPort.containerPort }}
+    name: {{ $httpAPIService.servicePortName }}
+  {{- with $httpAPIService.additionalSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- if $extraServices }}
+{{- $namespace := (.Release.Namespace | quote) -}}
+{{- $labels := (include "mosquitto.labels" .) -}}
+{{- $selectorLabels := (include "mosquitto.selectorLabels" .) -}}
+{{- range $extraService := $extraServices }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $extraService.name }}
+  namespace: {{ $namespace }}
+  labels: {{- $labels | nindent 4 }}
+spec:
+  selector: {{- $selectorLabels | nindent 4 }}
+  type: {{ $extraService.type }}
+  ports:
+  {{- range $port := $extraService.ports }}
+  - protocol: {{ $port.protocol }}
+    port: {{ $port.portNumber }}
+    targetPort: {{ $port.targetPort }}
+    name: {{ $port.name }}
+  {{- end }}
+  {{- with $extraService.additionalSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- end }}
