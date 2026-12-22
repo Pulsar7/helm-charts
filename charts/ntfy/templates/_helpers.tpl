@@ -121,46 +121,11 @@ Create NTFY-Container Image URL
 {{- end }}
 
 {{/*
-Create Secret-Name for authTokens
+Create Secret-Name for authentication
 */}}
-{{- define "ntfy.secretName.authTokens" -}}
+{{- define "ntfy.secretName.auth" -}}
 {{- $authentication := .Values.authentication -}}
-{{- $authTokens := $authentication.authTokens -}}
-{{- default (printf "%s-auth-tokens" (include "ntfy.fullname" .)) $authTokens.secretName }}
-{{- end }}
-
-{{/*
-Create Secret-Name for authUsers
-*/}}
-{{- define "ntfy.secretName.authUsers" -}}
-{{- $authentication := .Values.authentication -}}
-{{- $authUsers := $authentication.authUsers -}}
-{{- default (printf "%s-auth-users" (include "ntfy.fullname" .)) $authUsers.secretName }}
-{{- end }}
-
-{{/*
-Create Secret-Name for authAccess
-*/}}
-{{- define "ntfy.secretName.authAccess" -}}
-{{- $authentication := .Values.authentication -}}
-{{- $authAccess := $authentication.authAccess -}}
-{{- default (printf "%s-auth-access" (include "ntfy.fullname" .)) $authAccess.secretName }}
-{{- end }}
-
-{{/*
-Create list of Secret-Names
-
-Using `$` as context when calling the `include`-function 
-to ensure using the root-context instead of the current `range`-context.
-*/}}
-{{- define "ntfy.secretNames" -}}
-{{- $secretItems := list "authTokens" "authUsers" "authAccess" -}}
-{{- $secretNames := list -}}
-{{- range $secretItems }}
-{{- $funcName := (printf "ntfy.secretName.%s" .) -}}
-{{- $secretNames = append $secretNames (include $funcName $) -}}
-{{- end }}
-{{- $secretNames | toJson -}}
+{{- default (printf "%s-auth" (include "ntfy.fullname" .)) $authentication.secretName }}
 {{- end }}
 
 {{/*

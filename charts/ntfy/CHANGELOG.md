@@ -1,5 +1,13 @@
 # CHANGELOG for `charts/ntfy`
 
+## `0.3.1` to `0.4.0-alpha`
+
+> [!CAUTION]
+> **Breaking changes**: This upgrade includes Helm-Values changes.
+
+* Update Chart-AppVersion to `v2.38.4`
+* Replace environment-variables auth-secrests integration with initContainer that merges Secrets-Value with `server.yaml`
+
 ## `0.3.0` to `0.3.1`
 
 * __helm-unittests__: Add required helm-unittests for Deployment, default ConfigMap, IngressRoute

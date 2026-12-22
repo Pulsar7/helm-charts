@@ -1,18 +1,48 @@
-{{ include "ntfy.validateValues" . }}
-{{- $service := .Values.service -}}
+{{- $httpService := .Values.httpService -}}
+{{- $extraServices := .Values.extraServices -}}
+{{- $ntfyContainer := .Values.ntfyContainer -}}
+{{- $ntfyContainerHttpPort := $ntfyContainer.httpPort -}}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ $service.serviceName }}
+  name: {{ $httpService.serviceName }}
   namespace: {{ .Release.Namespace | quote }}
   labels: {{- include "ntfy.labels" . | nindent 4 }}
 spec:
   selector: {{- include "ntfy.selectorLabels" . | nindent 4 }}
-  type: {{ $service.type }}
+  type: {{ $httpService.type }}
   ports:
-  {{- range $name, $port := $service.ports }}
+  - protocol: {{ $httpService.servicePortProtocol }}
+    port: {{ $httpService.servicePortNumber }}
+    targetPort: {{ $ntfyContainerHttpPort.containerPort }}
+    name: {{ $httpService.servicePortName }}
+  {{- with $httpService.additionalSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- if $extraServices }}
+{{- $namespace := (.Release.Namespace | quote) -}}
+{{- $labels := (include "ntfy.labels" .) -}}
+{{- $selectorLabels := (include "ntfy.selectorLabels" .) -}}
+{{- range $extraService := $extraServices }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $extraService.name }}
+  namespace: {{ $namespace }}
+  labels: {{- $labels | nindent 4 }}
+spec:
+  selector: {{- $selectorLabels | nindent 4 }}
+  type: {{ $extraService.type }}
+  ports:
+  {{- range $port := $extraService.ports }}
   - protocol: {{ $port.protocol }}
     port: {{ $port.portNumber }}
-    targetPort: {{ .targetPort }}
-    name: {{ $name }}
+    targetPort: {{ $port.targetPort }}
+    name: {{ $port.name }}
   {{- end }}
+  {{- with $extraService.additionalSpecs }}
+  {{- . | toYaml | nindent 2 }}
+  {{- end }}
+{{- end }}
+{{- end }}

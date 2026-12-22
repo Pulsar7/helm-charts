@@ -1,15 +1,11 @@
 {{ include "ntfy.validateValues" . }}
 {{- $ntfyContainer := .Values.ntfyContainer -}}
+{{- $ntfyContainerHttpPort := $ntfyContainer.httpPort -}}
+{{- $ntfyContainerExtraPorts := $ntfyContainer.extraPorts -}}
 {{- $ntfyContainerStartupProbe := $ntfyContainer.startupProbe -}}
 {{- $ntfyContainerReadinessProbe := $ntfyContainer.readinessProbe -}}
 {{- $ntfyContainerLivenessProbe := $ntfyContainer.livenessProbe -}}
 {{- $authentication := .Values.authentication -}}
-{{- $authTokens := $authentication.authTokens -}}
-{{- $authUsers := $authentication.authUsers -}}
-{{- $authAccess := $authentication.authAccess -}}
-{{- $authSecretNames := (include "ntfy.secretNames" .) | fromJsonArray -}}
-{{- $authSecretKeys := list $authTokens.secretKey $authUsers.secretKey $authAccess.secretKey -}}
-{{- $envList := list "NTFY_AUTH_TOKENS"  "NTFY_AUTH_USERS" "NTFY_AUTH_ACCESS" -}}
 {{- $serverConfig := .Values.serverConfig -}}
 {{- $persistence := .Values.persistence -}}
 {{- $ingressRoute := .Values.ingressRoute -}}
@@ -56,12 +52,34 @@ spec:
       {{- with .Values.podSecurityContext }}
       securityContext: {{- toYaml . | nindent 8 }}
       {{- end }}
+      initContainers:
+      - name: merge-server-config-with-auth
+        image: docker.io/alpine:3.25.1
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          cp /etc/ro-config/server.yaml /etc/merged-server-config/server.yaml
+          printf "\n" >> /etc/merged-server-config/server.yaml
+          cat /etc/auth-secrets/{{ $authentication.secretKey }} >> /etc/merged-server-config/server.yaml
+          chmod 600 /etc/merged-server-config/server.yaml
+        {{- with $ntfyContainer.securityContext }}
+        securityContext: {{- . | toYaml | nindent 10 }}
+        {{- end }}
+        volumeMounts:
+        - name: merged-server-config
+          mountPath: /etc/merged-server-config
+        - name: ro-config
+          mountPath: /etc/ro-config
+          readOnly: true
+        - name: auth-secrets
+          mountPath: /etc/auth-secrets
       containers:
       - name: {{ .Chart.Name }}
         command: ["ntfy"]
         args:
         - "serve"
-        - "--config=/etc/ntfy-config/server.yaml"
+        - "--config=/etc/merged-server-config/server.yaml"
         {{- with $ntfyContainer.extraArgs }}
         {{- . | toYaml | nindent 8 }}
         {{- end }}
@@ -71,20 +89,14 @@ spec:
         image: {{ include "ntfy.containerImage" . }}
         imagePullPolicy: {{ $ntfyContainer.image.pullPolicy }}
         ports:
-        {{- range $name, $port := $ntfyContainer.ports }}
-        - name: {{ $name }}
-          containerPort: {{ $port.containerPort }}
-        {{- end }}
-        env:
-        {{- range $index, $secretName := $authSecretNames }}
-        - name: {{ index $envList $index }}
-          valueFrom:
-            secretKeyRef:
-              name: {{ $secretName }}
-              key: {{ index $authSecretKeys $index }}
+        - name: {{ $ntfyContainerHttpPort.name }}
+          containerPort: {{ $ntfyContainerHttpPort.containerPort }}
+        {{- range $extraPort := $ntfyContainerExtraPorts }}
+        - name: {{ $extraPort.name }}
+          containerPort: {{ $extraPort.containerPort }}
         {{- end }}
         {{- with $ntfyContainer.extraEnvs }}
-        {{- . | toYaml | nindent 8 }}
+        env: {{- . | toYaml | nindent 8 }}
         {{- end }}
         {{- with $ntfyContainer.resources }}
         resources: {{- . | toYaml | nindent 10 }}
@@ -99,9 +111,8 @@ spec:
         livenessProbe: {{- . | toYaml | nindent 10 }}
         {{- end }}
         volumeMounts:
-        - name: config
-          mountPath: /etc/ntfy-config
-          readOnly: true
+        - name: merged-server-config
+          mountPath: /etc/merged-server-config
         - name: data
           mountPath: /var/lib/ntfy
         {{- with $ntfyContainer.extraVolumeMounts }}
@@ -111,7 +122,14 @@ spec:
       {{- . | toYaml | nindent 6 }}
       {{- end }}
       volumes:
-      - name: config
+      - name: merged-server-config
+        emptyDir:
+          sizeLimit: 10Mi
+          medium: Memory
+      - name: auth-secrets
+        secret:
+          secretName: {{ include "ntfy.secretName.auth" . }}  
+      - name: ro-config
         configMap:
           name: {{ include "ntfy.configMapName" . }}
           items:
