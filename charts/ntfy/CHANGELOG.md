@@ -1,6 +1,6 @@
 # CHANGELOG for `charts/ntfy`
 
-## `0.3.1` to `0.4.0`
+## `0.3.1` to `0.4.0-alpha`
 
 > [!CAUTION]
 > **Breaking changes**: This upgrade includes Helm-Values changes.
