@@ -30,7 +30,7 @@ spec:
         checksum/secret: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
         {{- end }}
         {{- if (include "ntfy.createIngressRoute" .) }}
-        checksum/ingressroute: {{ include (print $.Template.BasePath "/ingressroute.yaml") . | sha256sum }}
+        checksum/ingressroutes: {{ include (print $.Template.BasePath "/ingressroutes.yaml") . | sha256sum }}
         {{- if $middlewares }}
         checksum/middlewares: {{ include (print $.Template.BasePath "/middlewares.yaml") . | sha256sum }}
         {{- end }}
