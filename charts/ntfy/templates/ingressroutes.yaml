@@ -1,0 +1,72 @@
+{{ include "ntfy.validateValues" . }}
+{{- if (include "ntfy.createIngressRoute" .) }}
+{{- $index := 0 -}}
+{{- $namespace := .Release.Namespace | quote -}}
+{{- $httpIngressRoute := .Values.httpIngressRoute -}}
+{{- if $httpIngressRoute.enabled }}
+{{- $index = add $index 1 -}}
+{{- $httpService := .Values.httpService -}}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ include "ntfy.httpIngressRoute.name" . }}
+  namespace: {{ $namespace }}
+  labels: {{- (include "ntfy.labels" .) | nindent 4 }}
+spec:
+  entryPoints: {{- $httpIngressRoute.entryPoints | toYaml | nindent 4 }}
+  routes:
+  - match: {{ $httpIngressRoute.routeMatch }}
+    kind: Rule
+    services:
+    - name: {{ $httpService.serviceName }}
+      port: {{ $httpService.servicePortNumber }}
+      scheme: http
+    {{- with $httpIngressRoute.refMiddlewares }}
+    middlewares:
+    {{- range $middleware := . }}
+    - name: {{ $middleware | quote }}
+      namespace: {{ $namespace }}
+    {{- end }}
+    {{- end }}
+  {{- with $httpIngressRoute.certResolver }}
+  tls:
+    certResolver: {{ . }}
+  {{- end }}
+{{- end }}
+{{- $extraIngressRoutes := .Values.extraIngressRoutes -}}
+{{- if $extraIngressRoutes }}
+{{- $labels := (include "ntfy.labels" .) -}}
+{{- range $extraIngressRoute := $extraIngressRoutes }}
+{{- $index = add $index 1 -}}
+{{- if gt $index 0 }}
+---
+{{- end }}
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ $extraIngressRoute.name }}
+  namespace: {{ $namespace }}
+  labels: {{- $labels | nindent 4 }}
+spec:
+  entryPoints: {{- $extraIngressRoute.entryPoints | toYaml | nindent 4 }}
+  routes:
+  - match: {{ $extraIngressRoute.routeMatch }}
+    kind: Rule
+    services:
+    - name: {{ $extraIngressRoute.serviceName }}
+      port: {{ $extraIngressRoute.servicePortNumber }}
+      scheme: http
+    {{- with $extraIngressRoute.refMiddlewares }}
+    middlewares:
+    {{- range $middleware := . }}
+    - name: {{ $middleware | quote }}
+      namespace: {{ $namespace }}
+    {{- end }}
+    {{- end }}
+  {{- with $extraIngressRoute.certResolver }}
+  tls:
+    certResolver: {{ . }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

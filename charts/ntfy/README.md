@@ -2,7 +2,7 @@
 
 Custom Helm chart to deploy ntfy
 
-![Version: 0.4.0-alpha](https://img.shields.io/badge/Version-0.4.0--alpha-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.38.4](https://img.shields.io/badge/AppVersion-v2.38.4-informational?style=flat-square)
+![Version: 0.4.0-alpha.1](https://img.shields.io/badge/Version-0.4.0--alpha.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.38.4](https://img.shields.io/badge/AppVersion-v2.38.4-informational?style=flat-square)
 
 ## Ingress
 
@@ -55,6 +55,12 @@ The default users `test-admin` and `test-user` share the password `lol1234`.
 |-----|------|---------|-------------|
 | extraContainers | list | `[]` | List of sidecar-Containers |
 
+### Extra-IngressRoute specifications
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| extraIngressRoutes | object | `{}` | Map of additional IngressRoute-resources |
+
 ### Additional init-Container specifications
 
 | Key | Type | Default | Description |
@@ -66,6 +72,17 @@ The default users `test-admin` and `test-user` share the password `lol1234`.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | extraServices | object | `{}` | Additional Services |
+
+### HTTP-IngressRoute specifications
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| httpIngressRoute.certResolver | string | `""` | Name of the TLS-cert-resolver |
+| httpIngressRoute.enabled | bool | `false` | Whether to enable the IngressRoute |
+| httpIngressRoute.entryPoints | list | `[]` | List of existing entry-points |
+| httpIngressRoute.name | string | `""` | Override name of IngressRoute resource |
+| httpIngressRoute.refMiddlewares | list | `[]` | List of names of existing Middlwares |
+| httpIngressRoute.routeMatch | string | `"Host(``)"` | Route-Match |
 
 ### HTTP-Service specifications
 
@@ -82,15 +99,6 @@ The default users `test-admin` and `test-user` share the password `lol1234`.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | httpService.type | string | `"ClusterIP"` | Type of the Service resource |
-
-### IngressRoute specifications
-
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| ingressRoute.certResolver | string | `""` | Name of the TLS-cert-resolver |
-| ingressRoute.enabled | bool | `false` | Whether to enable the IngressRoute |
-| ingressRoute.entryPoints | list | `[]` | Entrypoints |
-| ingressRoute.routeMatch | string | `"Host(``)"` | Route-Match |
 
 ### IngressRoute/Middlewares specifications
 

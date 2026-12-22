@@ -8,7 +8,6 @@
 {{- $authentication := .Values.authentication -}}
 {{- $serverConfig := .Values.serverConfig -}}
 {{- $persistence := .Values.persistence -}}
-{{- $ingressRoute := .Values.ingressRoute -}}
 {{- $middlewares := .Values.middlewares -}}
 apiVersion: apps/v1
 kind: Deployment
@@ -30,7 +29,7 @@ spec:
         {{- if (include "ntfy.createSecret" .) }}
         checksum/secret: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
         {{- end }}
-        {{- if $ingressRoute.enabled }}
+        {{- if (include "ntfy.createIngressRoute" .) }}
         checksum/ingressroute: {{ include (print $.Template.BasePath "/ingressroute.yaml") . | sha256sum }}
         {{- if $middlewares }}
         checksum/middlewares: {{ include (print $.Template.BasePath "/middlewares.yaml") . | sha256sum }}
