@@ -62,6 +62,7 @@ spec:
           cp /etc/ro-config/server.yaml /etc/merged-server-config/server.yaml
           printf "\n" >> /etc/merged-server-config/server.yaml
           cat /etc/auth-secrets/{{ $authentication.secretKey }} >> /etc/merged-server-config/server.yaml
+          chmod 600 /etc/merged-server-config/server.yaml
         {{- with $ntfyContainer.securityContext }}
         securityContext: {{- . | toYaml | nindent 10 }}
         {{- end }}

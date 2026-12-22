@@ -5,7 +5,8 @@
 > [!CAUTION]
 > **Breaking changes**: This upgrade includes Helm-Values changes.
 
-* Update Chart-AppVersion to 
+* Update Chart-AppVersion to `v2.38.4`
+* Replace environment-variables auth-secrests integration with initContainer that merges Secrets-Value with `server.yaml`
 
 ## `0.3.0` to `0.3.1`
 
