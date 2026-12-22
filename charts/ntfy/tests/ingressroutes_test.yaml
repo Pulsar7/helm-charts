@@ -1,0 +1,57 @@
+#------------------------------------------------------------------------------
+#
+# IngressRoutes-Unittests Test-Suite for ntfy
+#
+# > https://github.com/helm-unittest/helm-unittest/blob/main/DOCUMENT.md
+# 
+#------------------------------------------------------------------------------
+suite: Test IngressRoutes
+templates:
+  - templates/ingressroutes.yaml
+tests:
+  - it: should render no IngressRoute with disabled httpIngressRoute and extraIngressRoutes
+    set:
+      httpIngressRoute.enabled: false
+      extraIngressRoutes: {}
+    asserts:
+      - notExists:
+          path: apiVersion
+      - hasDocuments:
+          count: 0
+  
+  - it: should render one IngressRoute with enabled httpIngressRoute
+    set:
+      httpService:
+        serviceName: "overriden-http-service-name"
+        servicePortNumber: 1337
+      httpIngressRoute:
+        enabled: true
+        certResolver: "test"
+        routeMatch: "invalid-route-match"
+        entryPoints: ["invalid-entrypoint"]
+        name: "foo-baa"
+        refMiddlewares: ["non-existend-middleware"]
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: "foo-baa"
+      - equal:
+          path: spec.entryPoints
+          value: ["invalid-entrypoint"]
+      - equal:
+          path: spec.routes[0].match
+          value: "invalid-route-match"
+      - equal:
+          path: spec.routes[0].services[0].name
+          value: "overriden-http-service-name"
+      - equal:
+          path: spec.routes[0].services[0].port
+          value: 1337
+      - equal:
+          path: spec.routes[0].middlewares[0].name
+          value: "non-existend-middleware"
+      - equal:
+          path: spec.tls.certResolver
+          value: "test"

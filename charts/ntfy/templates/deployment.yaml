@@ -1,4 +1,3 @@
-{{ include "ntfy.validateValues" . }}
 {{- $ntfyContainer := .Values.ntfyContainer -}}
 {{- $ntfyContainerHttpPort := $ntfyContainer.httpPort -}}
 {{- $ntfyContainerExtraPorts := $ntfyContainer.extraPorts -}}

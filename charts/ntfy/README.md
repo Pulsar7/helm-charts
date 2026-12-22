@@ -2,7 +2,7 @@
 
 Custom Helm chart to deploy ntfy
 
-![Version: 0.4.0-alpha.1](https://img.shields.io/badge/Version-0.4.0--alpha.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.38.4](https://img.shields.io/badge/AppVersion-v2.38.4-informational?style=flat-square)
+![Version: 0.4.0-alpha.2](https://img.shields.io/badge/Version-0.4.0--alpha.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.38.4](https://img.shields.io/badge/AppVersion-v2.38.4-informational?style=flat-square)
 
 ## Ingress
 
@@ -160,7 +160,7 @@ The default users `test-admin` and `test-user` share the password `lol1234`.
 | serverConfig.dynamicValues.behindProxy | bool | `false` | Whether NTFY is behind a Proxy |
 | serverConfig.dynamicValues.cacheBatchSize | int | `0` | Allow enabling async batch writing of messages. If set, messages will be queued and written to the database in batches of the given size, or after the given timeout. This is only required for high volume servers. |
 | serverConfig.dynamicValues.cacheBatchTimeout | string | `"0ms"` | Allow enabling async batch writing of messages. If set, messages will be queued and written to the database in batches of the given size, or after the given timeout. This is only required for high volume servers. |
-| serverConfig.dynamicValues.cacheDuration | string | `"72h"` | Defines the duration for which messages will be buffered before they are deleted |
+| serverConfig.dynamicValues.cacheDuration | string | `"48h"` | Defines the duration for which messages will be buffered before they are deleted |
 | serverConfig.dynamicValues.cacheFile | string | `"/var/lib/ntfy/cache.db"` | Messages are cached in a local SQLite database instead of only in-memory |
 | serverConfig.dynamicValues.cacheStartupQueries | string | `""` | Allows to run commands when the database is initialized |
 | serverConfig.dynamicValues.disallowedTopics | list | `[]` | Topic names that are not allowed |

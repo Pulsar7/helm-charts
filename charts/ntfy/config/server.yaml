@@ -2,62 +2,122 @@
 {{- $ntfyContainerHttpPortContainerPort := $ntfyContainer.httpPort.containerPort -}}
 {{- $config := .Values.serverConfig.dynamicValues -}}
 {{- $rateLimits := $config.rateLimits -}}
+{{- $attachments := $config.attachments -}}
 #
-# > https://github.com/binwiederhier/ntfy/blob/v2.18.0/server/server.yml
+# > https://github.com/binwiederhier/ntfy/blob/v2.38.4/server/server.yml
 # ntfy server config file
 #
 {{- with $config.baseURL }}
 base-url: {{ . }}
 {{- end }}
 listen-http: ":{{ $ntfyContainerHttpPortContainerPort }}"
-cache-file: "{{ $config.cacheFile }}"
-cache-duration: "{{ $config.cacheDuration }}"
+{{- with $config.cacheFile }}
+cache-file: {{ . | quote }}
+{{- end }}
+{{- with $config.cacheDuration }}
+cache-duration: {{ . | quote }}
+{{- end }}
 {{- with $config.cacheStartupQueries }}
 cache-startup-queries: {{ . | quote }}
 {{- end }}
-cache-batch-size: {{ $config.cacheBatchSize }}
-cache-batch-timeout: {{ $config.cacheBatchTimeout | quote }}
-auth-file: "{{ $config.authFile }}"
-auth-default-access: "{{ $config.authDefaultAccess }}"
-behind-proxy: {{ $config.behindProxy }}
-proxy-forwarded-header: "{{ $config.proxyForwardedHeader }}"
+{{- with $config.cacheBatchSize }}
+cache-batch-size: {{ . }}
+{{- end }}
+{{- with $config.cacheBatchTimeout }}
+cache-batch-timeout: {{ . | quote }}
+{{- end }}
+{{- with $config.authFile }}
+auth-file: {{ . | quote }}
+{{- end }}
+{{- with $config.authDefaultAccess }}
+auth-default-access: {{ . | quote }}
+{{- end }}
+{{- with $config.behindProxy }}
+behind-proxy: {{ . }}
+{{- end }}
+{{- with $config.proxyForwardedHeader }}
+proxy-forwarded-header: {{ . | quote }}
+{{- end }}
 {{- if and $config.behindProxy $config.proxyTrustedHosts }}
 proxy-trusted-hosts: {{ $config.proxyTrustedHosts }}
 {{- end }}
-{{- $attachments := $config.attachments -}}
 {{- if and $attachments.enabled $config.baseURL $attachments.cacheDir }}
 attachment-cache-dir: "{{ $attachments.cacheDir }}"
 attachment-total-size-limit: "{{ $attachments.totalSizeLimit }}"
 attachment-file-size-limit: "{{ $attachments.fileSizeLimit }}"
 attachment-expiry-duration: "{{ $attachments.expiryDuration }}"
 {{- end }}
-manager-interval: {{ $config.managerInterval | quote }}
-disallowed-topics: {{- toYaml $config.disallowedTopics | nindent 2 }}
-web-root: {{ $config.webRoot }}
-enable-signup: {{ $config.enableSignup }}
-require-login: {{ $config.requireLogin }}
-enable-login: {{ $config.enableLogin }}
-enable-reservations: {{ $config.enableReservations }}
-message-size-limit: "{{ $rateLimits.messageSizeLimit }}"
-message-delay-limit: "{{ $rateLimits.messageDelayLimit }}"
-global-topic-limit: {{ $rateLimits.globalTopicLimit }}
-visitor-subscription-limit: {{ $rateLimits.visitorSubscriptionLimit }}
-visitor-request-limit-burst: {{ $rateLimits.visitorRequestLimitBurst }}
-visitor-request-limit-replenish: "{{ $rateLimits.visitorRequestLimitReplenish }}"
-visitor-request-limit-exempt-hosts: "{{ $rateLimits.visitorRequestLimitExemptHosts }}"
-visitor-message-daily-limit: {{ $rateLimits.visitorMessageDailyLimit }}
-visitor-attachment-total-size-limit: "{{ $rateLimits.visitorAttachmentTotalSizeLimit }}"
-visitor-attachment-daily-bandwidth-limit: "{{ $rateLimits.visitorAttachmentDailyBandwidthLimit }}"
-visitor-subscriber-rate-limiting: {{ $rateLimits.visitorSubscriberRateLimiting }}
-enable-metrics: {{ $config.enableMetrics }}
+{{- with $config.managerInterval }}
+manager-interval: {{ . | quote }}
+{{- end }}
+{{- with $config.disallowedTopics }}
+disallowed-topics: {{- . | toYaml | nindent 2 }}
+{{- end }}
+{{- with $config.webRoot }}
+web-root: {{ . }}
+{{- end }}
+{{- with $config.enableSignup }}
+enable-signup: {{ . }}
+{{- end }}
+{{- with $config.requireLogin }}
+require-login: {{ . }}
+{{- end }}
+{{- with $config.enableLogin }}
+enable-login: {{ . }}
+{{- end }}
+{{- with $config.enableReservations }}
+enable-reservations: {{ . }}
+{{- end }}
+{{- with $rateLimits.messageSizeLimit }}
+message-size-limit: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.messageDelayLimit }}
+message-delay-limit: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.globalTopicLimit }}
+global-topic-limit: {{ . }}
+{{- end }}
+{{- with $rateLimits.visitorSubscriptionLimit }}
+visitor-subscription-limit: {{ . }}
+{{- end }}
+{{- with $rateLimits.visitorRequestLimitBurst }}
+visitor-request-limit-burst: {{ . }}
+{{- end }}
+{{- with $rateLimits.visitorRequestLimitReplenish }}
+visitor-request-limit-replenish: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.visitorRequestLimitExemptHosts }}
+visitor-request-limit-exempt-hosts: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.visitorMessageDailyLimit }}
+visitor-message-daily-limit: {{ . }}
+{{- end }}
+{{- with $rateLimits.visitorAttachmentTotalSizeLimit }}
+visitor-attachment-total-size-limit: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.visitorAttachmentDailyBandwidthLimit }}
+visitor-attachment-daily-bandwidth-limit: {{ . | quote }}
+{{- end }}
+{{- with $rateLimits.visitorSubscriberRateLimiting }}
+visitor-subscriber-rate-limiting: {{ . }}
+{{- end }}
+{{- with $config.enableMetrics }}
+enable-metrics: {{ . }}
+{{- end }}
 {{- if $config.metricsListenHttp }}
 metrics-listen-http: {{ $config.metricsListenHttp | quote }}
 {{- end }}
-log-level: {{ $config.logLevel }}
-log-level-overrides: {{- $config.logLevelOverrides | toYaml | nindent 2 }}
-log-format: {{ $config.logFormat }}
-{{- if $config.logFile }}
-log-file: {{ $config.logFile }}
+{{- with $config.logLevel }}
+log-level: {{ . }}
+{{- end }}
+{{- with $config.logLevelOverrides }}
+log-level-overrides: {{- . | toYaml | nindent 2 }}
+{{- end }}
+{{- with $config.logFormat }}
+log-format: {{ . }}
+{{- end }}
+{{- with $config.logFile }}
+log-file: {{ . }}
 {{- end }}
 {{- if $config.extraConfig }}
 {{ toYaml $config.extraConfig }}

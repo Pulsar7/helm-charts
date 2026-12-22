@@ -1,4 +1,3 @@
-{{ include "ntfy.validateValues" . }}
 {{- if (include "ntfy.createIngressRoute" .) }}
 {{- $index := 0 -}}
 {{- $namespace := .Release.Namespace | quote -}}
