@@ -398,11 +398,30 @@ authentication:
 
 
 # =================================================================
+# TLS specifications
+# =================================================================
+#
+tls:
+  #
+  # -- Enable TLS-termination at listeners
+  # @section -- TLS-specifications
+  enabled: false
+  #
+  # -- Use an existing Secret
+  # @section -- TLS-specifications
+  useExistingSecret: false
+  #
+  # -- Override default name of Secret
+  # @section -- TLS-specifications
+  secretName: ""
+
+
+# =================================================================
 # Config-file specifications
 # =================================================================
 #
 # 'mosquitto.conf'
-config:
+configFile:
   #
   # -- Whether to use an existing ConfigMap instead.
   # Disables `dynamicValues`-specs.
@@ -411,16 +430,16 @@ config:
   #
   # -- Override the ConfigMap-name
   # @section -- 'mosquitto.conf' specifications
-  configMapName: ""
+  configFileMapName: ""
   #
   # -- Key to the ConfigMap-item
   # @section -- 'mosquitto.conf' specifications
-  configMapKey: "mosquitto.conf"
+  configFileMapKey: "mosquitto.conf"
   #
   # Configure existing 'mosquitto.conf' (will be ignored, if `useExistingConfigMap: true`)
   dynamicValues:
     #
-    # -- Whether to allow anonymous access or not.
+    # -- Whether to allow anonymous access or not
     # @section -- 'mosquitto.conf' specifications
     allowAnonymous: false
     #
@@ -442,4 +461,4 @@ config:
     #
     # log_timestamp_format
     # @section -- 'mosquitto.conf' specifications
-    logTimestampFormat: "%Y-%m-%dT%H:%M:%S"
+    logTimestampFormat: "%Y-%m-%dT%H:%M:%S" 

@@ -1,7 +1,7 @@
 {{- $mosquittoContainer := .Values.mosquittoContainer -}}
 {{- $mosquittoContainerMQTTPort := $mosquittoContainer.mqttPort -}}
 {{- $mosquittoContainerHttpAPIPort := $mosquittoContainer.httpAPIPort -}}
-{{- $mosquittoConfig := .Values.config -}}
+{{- $mosquittoConfig := .Values.configFile -}}
 {{- $dataPersistence := .Values.dataPersistence -}}
 {{- $logPersistence := .Values.logPersistence -}}
 {{- $authentication := .Values.authentication -}}
@@ -79,7 +79,7 @@ spec:
         resources: {{- . | toYaml | nindent 10 }}
         {{- end }}
         volumeMounts:
-        - name: config
+        - name: configFile
           mountPath: /etc/mosquitto/conf.d
           readOnly: true
         - name: data
@@ -116,12 +116,12 @@ spec:
       tolerations: {{- . | toYaml | nindent 8 }}
       {{- end }}
       volumes:
-      - name: config
-        configMap:
-          name: {{ include "mosquitto.configMapName" . }}
+      - name: configFile
+        configFileMap:
+          name: {{ include "mosquitto.configFileMapName" . }}
           defaultMode: 0440
           items:
-          - key: {{ $mosquittoConfig.configMapKey }}
+          - key: {{ $mosquittoConfig.configFileMapKey }}
             path: mosquitto.conf
       - name: data
         {{- if $dataPersistence.enabled }}

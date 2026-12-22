@@ -22,13 +22,13 @@
                 }
             }
         },
-        "config": {
+        "configFile": {
             "type": "object",
             "properties": {
-                "configMapKey": {
+                "configFileMapKey": {
                     "type": "string"
                 },
-                "configMapName": {
+                "configFileMapName": {
                     "type": "string"
                 },
                 "dynamicValues": {

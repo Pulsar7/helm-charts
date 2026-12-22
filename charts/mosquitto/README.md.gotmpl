@@ -5,11 +5,11 @@
 
 ## mosquitto.conf
 
-By default a `mosquitto.conf` gets generated based on the specifications at `config` and `mosquittoContainer.mqttPort` and `mosquittoContainer.httpAPIPort`.
+By default a `mosquitto.conf` gets generated based on the specifications at `configFile` and `mosquittoContainer.mqttPort` and `mosquittoContainer.httpAPIPort`.
 
 ## Persistence
 
-Disabled by default. You have the option to let the Helm chart create a PersistentVolumeClaim, reference an existing PVC or use no persistence at all and configure an [emptyDir](https://kubernetes.io/docs/reference/storage/volume-types/#emptydir).
+Disabled by default. You have the option to let the Helm chart create a PersistentVolumeClaim, reference an existing PVC or use no persistence at all and configFileure an [emptyDir](https://kubernetes.io/docs/reference/storage/volume-types/#emptydir).
 
 {{ template "chart.valuesSection" . }}
 

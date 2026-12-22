@@ -16,7 +16,7 @@ tests:
   - it: should render Deployment with default Configmap
     template: templates/deployment.yaml
     set:
-      config.useExistingConfigMap: false
+      configFile.useExistingConfigMap: false
     asserts:
       - isKind:
           of: Deployment

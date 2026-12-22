@@ -99,7 +99,7 @@ true
 Create boolean whether to create a ConfigMap-resource or not.
 */}}
 {{- define "mosquitto.createConfigMap" -}}
-{{- $mosquittoConfig := .Values.config -}}
+{{- $mosquittoConfig := .Values.configFile -}}
 {{- if not $mosquittoConfig.useExistingConfigMap -}}
 true
 {{- end }}
@@ -118,9 +118,9 @@ true
 {{/*
 Create ConfigMap-Name
 */}}
-{{- define "mosquitto.configMapName" -}}
-{{- $mosquittoConfig := .Values.config -}}
-{{- default (include "mosquitto.fullname" .) $mosquittoConfig.configMapName -}}
+{{- define "mosquitto.configFileMapName" -}}
+{{- $mosquittoConfig := .Values.configFile -}}
+{{- default (include "mosquitto.fullname" .) $mosquittoConfig.configFileMapName -}}
 {{- end }}
 
 {{/*
@@ -131,6 +131,20 @@ Create boolean whether to create a PVC-resource or not.
 {{- $logPersistence := .Values.logPersistence -}}
 {{- if or (and $dataPersistence.enabled (not $dataPersistence.useExistingPVC)) (and $logPersistence.enabled (not $logPersistence.useExistingPVC) ) -}}
 true
+{{- end }}
+{{- end }}
+
+{{/*
+Create boolean whether TLS for MQTT is enabled or not.
+
+> Only allow when Helm chart's ConfigMap gets used
+*/}}
+{{- define "mosquitto.tlsEnabled" -}}
+{{- if (include "mosquitto.createConfigMap" .) }}
+{{- $configFile := .Values.configFile.dynamicValues -}}
+{{- if and $configFile.tls $configFile.tls.enabled -}}
+true
+{{- end }}
 {{- end }}
 {{- end }}
 
@@ -155,5 +169,13 @@ Create name of Secret for authentication
 */}}
 {{- define "mosquitto.authSecretName" -}}
 {{- $authentication := .Values.authentication -}}
-{{- default (printf "%s-auth" (include "mosquitto.fullname" .)) $authentication.secretName -}}
+{{- default (printf "%s" (include "mosquitto.fullname" .)) $authentication.secretName -}}
+{{- end }}
+
+{{/*
+Create name of Secret for TLS-certs
+*/}}
+{{- define "mosquitto.tlsSecretName" -}}
+{{- $tls := .Values.tls -}}
+{{- default (printf "%s" (include "mosquitto.fullname" .)) $tls.secretName -}}
 {{- end }}
