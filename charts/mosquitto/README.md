@@ -114,8 +114,8 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 | mosquittoContainer.image.pullPolicy | string | `"IfNotPresent"` | Container-Image pull-policy |
 | mosquittoContainer.image.repository | string | `"eclipse-mosquitto"` | Container-Image-Repository |
 | mosquittoContainer.image.tag | string | `""` | Container-Image-Tag (overrides `.Chart.AppVersion`) |
-| mosquittoContainer.livenessProbe | object | `{"initialDelaySeconds":15,"periodSeconds":10,"tcpSocket":{"port":"mqtt"}}` | Liveness-Probe |
-| mosquittoContainer.readinessProbe | object | `{"initialDelaySeconds":15,"periodSeconds":10,"tcpSocket":{"port":"mqtt"}}` | Readiness-Probe |
+| mosquittoContainer.livenessProbe | object | `{}` | Liveness-Probe |
+| mosquittoContainer.readinessProbe | object | `{}` | Readiness-Probe |
 | mosquittoContainer.resources | object | `{}` | Container Resources |
 | mosquittoContainer.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":1883,"runAsUser":1883}` | Container Security Context |
 | mosquittoContainer.startupProbe | object | `{}` | Startup-Probe |

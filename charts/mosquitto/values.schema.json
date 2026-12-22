@@ -13,7 +13,7 @@
       "description": "=================================================================\nAuthentication specifications\n=================================================================\n",
       "properties": {
         "enabled": {
-          "default": false,
+          "default": true,
           "description": "\nEnable password-based authentication",
           "title": "enabled",
           "type": "boolean"
@@ -472,40 +472,8 @@
           "type": "object"
         },
         "livenessProbe": {
-          "additionalProperties": false,
-          "description": "\nLiveness-Probe",
-          "properties": {
-            "initialDelaySeconds": {
-              "default": 15,
-              "title": "initialDelaySeconds",
-              "type": "integer"
-            },
-            "periodSeconds": {
-              "default": 10,
-              "title": "periodSeconds",
-              "type": "integer"
-            },
-            "tcpSocket": {
-              "additionalProperties": false,
-              "properties": {
-                "port": {
-                  "default": "mqtt",
-                  "title": "port",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "port"
-              ],
-              "title": "tcpSocket",
-              "type": "object"
-            }
-          },
-          "required": [
-            "tcpSocket",
-            "initialDelaySeconds",
-            "periodSeconds"
-          ],
+          "description": " tcpSocket:\n   port: mqtt\n initialDelaySeconds: 15\n periodSeconds: 10\n\nLiveness-Probe",
+          "required": [],
           "title": "livenessProbe",
           "type": "object"
         },
@@ -534,40 +502,8 @@
           "type": "object"
         },
         "readinessProbe": {
-          "additionalProperties": false,
           "description": "\nReadiness-Probe",
-          "properties": {
-            "initialDelaySeconds": {
-              "default": 15,
-              "title": "initialDelaySeconds",
-              "type": "integer"
-            },
-            "periodSeconds": {
-              "default": 10,
-              "title": "periodSeconds",
-              "type": "integer"
-            },
-            "tcpSocket": {
-              "additionalProperties": false,
-              "properties": {
-                "port": {
-                  "default": "mqtt",
-                  "title": "port",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "port"
-              ],
-              "title": "tcpSocket",
-              "type": "object"
-            }
-          },
-          "required": [
-            "tcpSocket",
-            "initialDelaySeconds",
-            "periodSeconds"
-          ],
+          "required": [],
           "title": "readinessProbe",
           "type": "object"
         },
