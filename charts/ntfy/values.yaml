@@ -286,23 +286,45 @@ persistence:
 # =================================================================
 # Ingress specifications
 # =================================================================
-ingressRoute:
+#
+httpIngressRoute:
   #
   # -- Whether to enable the IngressRoute
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   enabled: false
   #
-  # -- Entrypoints
-  # @section -- IngressRoute specifications
+  # -- Override name of IngressRoute resource
+  # @section -- HTTP-IngressRoute specifications
+  name: ""
+  #
+  # -- List of existing entry-points
+  # @section -- HTTP-IngressRoute specifications
   entryPoints: []
   #
   # -- Route-Match
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   routeMatch: Host(``)
   #
   # -- Name of the TLS-cert-resolver
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   certResolver: ""
+  #
+  # -- List of names of existing Middlwares
+  # @section -- HTTP-IngressRoute specifications
+  refMiddlewares: []
+#
+# -- Map of additional IngressRoute-resources
+# @section -- Extra-IngressRoute specifications
+extraIngressRoutes: {}
+#
+# e.g.:
+#  name: ""
+#  entryPoints: []
+#  routeMatch: Host(``)
+#  certResolver: ""
+#  refMiddlewares: []
+#  serviceName: ""
+#  servicePortNumber: ""
 #
 # -- List of middlewares added to the IngressRoute
 # ignored when (`ingressRoute.enabled: false`)

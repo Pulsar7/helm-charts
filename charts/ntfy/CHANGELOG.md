@@ -1,5 +1,9 @@
 # CHANGELOG for `charts/ntfy`
 
+## `0.4.0-alpha` to `0.4.0-alpha.1`
+
+* Fix IngressRoute-manifest template
+
 ## `0.3.1` to `0.4.0-alpha`
 
 > [!CAUTION]

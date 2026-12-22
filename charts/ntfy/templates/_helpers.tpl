@@ -210,3 +210,20 @@ Validate values for ntfy - middlewares
 {{- printf " ntfy: middlewares\n   > %s" $message -}}
 {{- end }}
 {{- end }}
+
+{{/*
+Get name of HTTP-IngressRoute resource
+*/}}
+{{- define "ntfy.httpIngressRoute.name" -}}
+{{- $httpIngressRoute := .Values.httpIngressRoute -}}
+{{- default (printf "%s-http" (include "ntfy.fullname" .)) $httpIngressRoute.name -}}
+{{- end }}
+
+{{/*
+Get boolean, whether any IngressRoute-resource should be created
+*/}}
+{{- define "ntfy.createIngressRoute" -}}
+{{- $httpIngressRoute := .Values.httpIngressRoute -}}
+{{- $extraIngressRoutes := .Values.extraIngressRoutes -}}
+{{- default (printf "%s-http" (include "ntfy.fullname" .)) $httpIngressRoute.name -}}
+{{- end }}
