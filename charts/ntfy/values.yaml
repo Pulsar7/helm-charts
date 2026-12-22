@@ -195,6 +195,7 @@ extraServices: {}
 # =======================================================================
 # Authentication specifications
 # =======================================================================
+#
 authentication:
   #
   # -- Whether to use an existing Secret or not

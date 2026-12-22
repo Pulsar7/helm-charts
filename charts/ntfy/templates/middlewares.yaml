@@ -1,6 +1,4 @@
-{{ include "ntfy.validateValues" . }}
-{{- $ingressRoute := .Values.ingressRoute -}}
-{{- if $ingressRoute.enabled }}
+{{- if (include "ntfy.createMiddlewares" .) }}
 {{- $middlewares := .Values.middlewares -}}
 {{- if $middlewares }}
 {{- $namespace := .Release.Namespace | quote -}}

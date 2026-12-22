@@ -76,10 +76,7 @@ Create boolean whether to create the ConfigMap-resource or not.
 */}}
 {{- define "ntfy.createSecret" -}}
 {{- $authentication := .Values.authentication -}}
-{{- $authTokens := $authentication.authTokens -}}
-{{- $authUsers := $authentication.authUsers -}}
-{{- $authAccess := $authentication.authAccess -}}
-{{- if or (not $authTokens.useExistingSecret) (not $authUsers.useExistingSecret) (not $authAccess.useExistingSecret) -}}
+{{- if not $authentication.useExistingSecret -}}
 true
 {{- end }}
 {{- end }}
@@ -225,5 +222,19 @@ Get boolean, whether any IngressRoute-resource should be created
 {{- define "ntfy.createIngressRoute" -}}
 {{- $httpIngressRoute := .Values.httpIngressRoute -}}
 {{- $extraIngressRoutes := .Values.extraIngressRoutes -}}
-{{- default (printf "%s-http" (include "ntfy.fullname" .)) $httpIngressRoute.name -}}
+{{- if or $httpIngressRoute.enabled $extraIngressRoutes }}
+true
+{{- end }}
+{{- end }}
+
+{{/*
+Get boolean, whether any Middleware-resource should be created
+*/}}
+{{- define "ntfy.createMiddlewares" -}}
+{{- if (include "ntfy.createIngressRoute" .) }}
+{{- $middlewares := .Values.middlewares -}}
+{{- if $middlewares }}
+true
+{{- end }}
+{{- end }}
 {{- end }}
