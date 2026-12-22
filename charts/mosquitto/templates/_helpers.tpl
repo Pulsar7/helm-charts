@@ -106,16 +106,6 @@ true
 {{- end }}
 
 {{/*
-Create boolean whether to create a Secret-resource or not.
-*/}}
-{{- define "mosquitto.createSecret" -}}
-{{- $authentication := .Values.authentication -}}
-{{- if and $authentication.enabled (not $authentication.useExistingSecret) -}}
-true
-{{- end }}
-{{- end }}
-
-{{/*
 Create ConfigMap-Name
 */}}
 {{- define "mosquitto.configMapName" -}}
@@ -165,17 +155,46 @@ Create Log-PVC-Name
 {{- end }}
 
 {{/*
+Create boolean whether to create a auth-Secret-resource or not
+*/}}
+{{- define "mosquitto.createAuthSecret" -}}
+{{- $authentication := .Values.authentication -}}
+{{- if and $authentication.enabled (not $authentication.useExistingSecret) -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
 Create name of Secret for authentication
 */}}
 {{- define "mosquitto.authSecretName" -}}
 {{- $authentication := .Values.authentication -}}
-{{- default (printf "%s" (include "mosquitto.fullname" .)) $authentication.secretName -}}
+{{- default (printf "%s-auth" (include "mosquitto.fullname" .)) $authentication.secretName -}}
 {{- end }}
 
 {{/*
-Create name of Secret for TLS-certs
+Create boolean whether to create a tls-Secret-resource or not
+*/}}
+{{- define "mosquitto.createTlsSecret" -}}
+{{- $tls := .Values.tls -}}
+{{- if and $tls.enabled (not $tls.useExistingSecret) -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
+Create boolean whether to create any Secret-resource or not
+*/}}
+{{- define "mosquitto.createSecret" -}}
+{{- if or (include "mosquitto.createTlsSecret" .) (include "mosquitto.createAuthSecret" .) -}}
+true
+{{- end }}
+{{- end }}
+
+{{/*
+Create name of Secret for tls-certificate and key-file
 */}}
 {{- define "mosquitto.tlsSecretName" -}}
 {{- $tls := .Values.tls -}}
-{{- default (printf "%s" (include "mosquitto.fullname" .)) $tls.secretName -}}
+{{- default (printf "%s-tls" (include "mosquitto.fullname" .)) $tls.secretName -}}
 {{- end }}

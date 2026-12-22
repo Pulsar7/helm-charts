@@ -810,11 +810,23 @@
       "additionalProperties": false,
       "description": "=================================================================\nTLS specifications\n=================================================================\n",
       "properties": {
+        "certFileSecretKey": {
+          "default": "tls.crt",
+          "description": "\ncertfile",
+          "title": "certFileSecretKey",
+          "type": "string"
+        },
         "enabled": {
           "default": false,
           "description": "\nEnable TLS-termination at listeners",
           "title": "enabled",
           "type": "boolean"
+        },
+        "keyFileSecretKey": {
+          "default": "tls.key",
+          "description": "\nkeyfile",
+          "title": "keyFileSecretKey",
+          "type": "string"
         },
         "secretName": {
           "default": "",
@@ -832,7 +844,9 @@
       "required": [
         "enabled",
         "useExistingSecret",
-        "secretName"
+        "secretName",
+        "certFileSecretKey",
+        "keyFileSecretKey"
       ],
       "title": "tls",
       "type": "object"

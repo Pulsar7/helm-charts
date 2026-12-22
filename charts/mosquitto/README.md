@@ -32,7 +32,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| authentication.enabled | bool | `false` | Enable password-based authentication |
+| authentication.enabled | bool | `true` | Enable password-based authentication |
 | authentication.secretKey | string | `"password-file"` | Item-Key to password-file at the Secret |
 | authentication.secretName | string | `""` | Override the default Secret-Name |
 | authentication.useExistingSecret | bool | `false` | Use an existing Secret that contains the password-file |
@@ -159,7 +159,9 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| tls.certFileSecretKey | string | `"tls.crt"` | certfile |
 | tls.enabled | bool | `false` | Enable TLS-termination at listeners |
+| tls.keyFileSecretKey | string | `"tls.key"` | keyfile |
 | tls.secretName | string | `""` | Override default name of Secret |
 | tls.useExistingSecret | bool | `false` | Use an existing Secret |
 

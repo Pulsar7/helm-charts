@@ -376,7 +376,7 @@ authentication:
   #
   # -- Enable password-based authentication
   # @section -- Authentication specifications
-  enabled: false
+  enabled: true
   #
   # -- Use an existing Secret that contains the
   # password-file
@@ -409,6 +409,14 @@ tls:
   # -- Override default name of Secret
   # @section -- TLS-specifications
   secretName: ""
+  #
+  # -- certfile
+  # @section -- TLS-specifications
+  certFileSecretKey: "tls.crt"
+  #
+  # -- keyfile
+  # @section -- TLS-specifications
+  keyFileSecretKey: "tls.key"
 
 
 # =================================================================
