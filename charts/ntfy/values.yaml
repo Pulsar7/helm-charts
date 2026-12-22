@@ -470,7 +470,7 @@ serverConfig:
     # -- Defines the duration for which messages will be buffered
     # before they are deleted
     # @section -- Server-Config specifications
-    cacheDuration: "72h"
+    cacheDuration: "48h"
     #
     # -- Allow enabling async batch writing of messages.
     # If set, messages will be queued and written to the database in batches of the given
