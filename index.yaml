@@ -178,6 +178,16 @@ entries:
     version: 0.1.0-alpha
   mosquitto:
   - apiVersion: v2
+    appVersion: 2.1.4-alpine
+    created: "2026-12-22T23:25:13.112369381Z"
+    description: Custom Helm chart to deploy mosquitto-eclipse
+    digest: 277482e43257994867549a60c99df8a2c0301f8029bbc1e92c27db1b8e0074d6
+    name: mosquitto
+    type: application
+    urls:
+    - https://github.com/Pulsar7/helm-charts/releases/download/mosquitto-0.2.0/mosquitto-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
     appVersion: 1.6.12
     created: "2026-12-14T00:02:03.909900328Z"
     description: Eclipse Mosquitto is an open source message broker which implements
@@ -629,4 +639,4 @@ entries:
     urls:
     - https://github.com/Pulsar7/helm-charts/releases/download/radicale-0.1.6-alpha/radicale-0.1.6-alpha.tgz
     version: 0.1.6-alpha
-generated: "2026-12-22T17:04:23.248153343Z"
+generated: "2026-12-22T23:25:13.112469388Z"
