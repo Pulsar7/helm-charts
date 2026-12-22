@@ -76,10 +76,7 @@ Create boolean whether to create the ConfigMap-resource or not.
 */}}
 {{- define "ntfy.createSecret" -}}
 {{- $authentication := .Values.authentication -}}
-{{- $authTokens := $authentication.authTokens -}}
-{{- $authUsers := $authentication.authUsers -}}
-{{- $authAccess := $authentication.authAccess -}}
-{{- if or (not $authTokens.useExistingSecret) (not $authUsers.useExistingSecret) (not $authAccess.useExistingSecret) -}}
+{{- if not $authentication.useExistingSecret -}}
 true
 {{- end }}
 {{- end }}
@@ -121,46 +118,11 @@ Create NTFY-Container Image URL
 {{- end }}
 
 {{/*
-Create Secret-Name for authTokens
+Create Secret-Name for authentication
 */}}
-{{- define "ntfy.secretName.authTokens" -}}
+{{- define "ntfy.secretName.auth" -}}
 {{- $authentication := .Values.authentication -}}
-{{- $authTokens := $authentication.authTokens -}}
-{{- default (printf "%s-auth-tokens" (include "ntfy.fullname" .)) $authTokens.secretName }}
-{{- end }}
-
-{{/*
-Create Secret-Name for authUsers
-*/}}
-{{- define "ntfy.secretName.authUsers" -}}
-{{- $authentication := .Values.authentication -}}
-{{- $authUsers := $authentication.authUsers -}}
-{{- default (printf "%s-auth-users" (include "ntfy.fullname" .)) $authUsers.secretName }}
-{{- end }}
-
-{{/*
-Create Secret-Name for authAccess
-*/}}
-{{- define "ntfy.secretName.authAccess" -}}
-{{- $authentication := .Values.authentication -}}
-{{- $authAccess := $authentication.authAccess -}}
-{{- default (printf "%s-auth-access" (include "ntfy.fullname" .)) $authAccess.secretName }}
-{{- end }}
-
-{{/*
-Create list of Secret-Names
-
-Using `$` as context when calling the `include`-function 
-to ensure using the root-context instead of the current `range`-context.
-*/}}
-{{- define "ntfy.secretNames" -}}
-{{- $secretItems := list "authTokens" "authUsers" "authAccess" -}}
-{{- $secretNames := list -}}
-{{- range $secretItems }}
-{{- $funcName := (printf "ntfy.secretName.%s" .) -}}
-{{- $secretNames = append $secretNames (include $funcName $) -}}
-{{- end }}
-{{- $secretNames | toJson -}}
+{{- default (printf "%s-auth" (include "ntfy.fullname" .)) $authentication.secretName }}
 {{- end }}
 
 {{/*
@@ -243,5 +205,36 @@ Validate values for ntfy - middlewares
 {{- $message := join "\n   > " $messages -}}
 {{- if $message -}}
 {{- printf " ntfy: middlewares\n   > %s" $message -}}
+{{- end }}
+{{- end }}
+
+{{/*
+Get name of HTTP-IngressRoute resource
+*/}}
+{{- define "ntfy.httpIngressRoute.name" -}}
+{{- $httpIngressRoute := .Values.httpIngressRoute -}}
+{{- default (printf "%s-http" (include "ntfy.fullname" .)) $httpIngressRoute.name -}}
+{{- end }}
+
+{{/*
+Get boolean, whether any IngressRoute-resource should be created
+*/}}
+{{- define "ntfy.createIngressRoute" -}}
+{{- $httpIngressRoute := .Values.httpIngressRoute -}}
+{{- $extraIngressRoutes := .Values.extraIngressRoutes -}}
+{{- if or $httpIngressRoute.enabled $extraIngressRoutes }}
+true
+{{- end }}
+{{- end }}
+
+{{/*
+Get boolean, whether any Middleware-resource should be created
+*/}}
+{{- define "ntfy.createMiddlewares" -}}
+{{- if (include "ntfy.createIngressRoute" .) }}
+{{- $middlewares := .Values.middlewares -}}
+{{- if $middlewares }}
+true
+{{- end }}
 {{- end }}
 {{- end }}

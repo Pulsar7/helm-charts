@@ -1,4 +1,3 @@
-{{ include "ntfy.validateValues" . }}
 {{- $serverConfig := .Values.serverConfig -}}
 {{- if (include "ntfy.createConfigMap" .) }}
 apiVersion: v1

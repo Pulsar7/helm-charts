@@ -1,217 +1,1064 @@
 {
-  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
   "properties": {
-    "replicaCount": {"type": "integer", "minimum": 1},
-    "strategy": {"type": "object"},
-    "podSecurityContext": {"type": "object"},
-    "podAnnotations": {"type": "object"},
-    "podLabels": {"type": "object"},
-    "nodeSelector": {"type": "object"},
-    "affinity": {"type": "object"},
-    "tolerations": {"type": "array"},
-    "extraVolumes": {"type": "array"},
-
-    "extraInitContainers": {"type": "array"},
-    "extraContainers": {"type": "array"},
-
-    "ntfyContainer": {
-      "type": "object",
-      "properties": {
-        "image": {
-          "type": "object",
-          "properties": {
-            "registry": {"type": "string"},
-            "repository": {"type": "string"},
-            "tag": {"type": "string"},
-            "pullPolicy": {"type": "string"}
-          }
-        },
-        "securityContext": {"type": "object"},
-        "resources": {"type": "object"},
-        "ports": {
-          "type": "object",
-          "properties": {
-            "http": {
-              "type": "object",
-              "properties": {
-                "containerPort": {"type": "integer"},
-                "protocol": {"type": "string"}
-              }
-            }
-          }
-        },
-        "extraVolumeMounts": {"type": "array"},
-        "extraEnvs": {"type": "array"},
-        "extraArgs": {"type": "array"},
-        "startupProbe": {"type": "object"},
-        "readinessProbe": {"type": "object"},
-        "livenessProbe": {"type": "object"}
-      }
+    "affinity": {
+      "description": "\nAffinity expand the types of constraints you can define",
+      "required": [],
+      "title": "affinity",
+      "type": "object"
     },
-
-    "service": {
-      "type": "object",
-      "properties": {
-        "serviceName": {"type": "string"},
-        "type": {"type": "string"},
-        "ports": {
-          "type": "object",
-          "properties": {
-            "http": {
-              "type": "object",
-              "properties": {
-                "portNumber": {"type": "integer"},
-                "targetPort": {"type": "string"},
-                "protocol": {"type": "string"}
-              }
-            }
-          }
-        }
-      }
-    },
-
     "authentication": {
-      "type": "object",
+      "additionalProperties": false,
+      "description": "=======================================================================\nAuthentication specifications\n=======================================================================\n",
       "properties": {
-        "authTokens": {
-          "type": "object",
+        "authAccess": {
+          "additionalProperties": false,
           "properties": {
-            "useExistingSecret": {"type": "boolean"},
-            "secretName": {"type": "string"},
-            "secretKey": {"type": "string"},
-            "defaultSecretValue": {"type": "string"}
-          }
+            "defaultSecretValue": {
+              "description": "\nDefault Secret-Value.\nignored when `authTokens.useExistingSecret: true`",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "defaultSecretValue",
+              "type": "array"
+            }
+          },
+          "required": [
+            "defaultSecretValue"
+          ],
+          "title": "authAccess",
+          "type": "object"
+        },
+        "authTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "defaultSecretValue": {
+              "description": "\nDefault Secret-Value.\nignored when `authTokens.useExistingSecret: true`",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "defaultSecretValue",
+              "type": "array"
+            }
+          },
+          "required": [
+            "defaultSecretValue"
+          ],
+          "title": "authTokens",
+          "type": "object"
         },
         "authUsers": {
-          "type": "object",
+          "additionalProperties": false,
           "properties": {
-            "useExistingSecret": {"type": "boolean"},
-            "secretName": {"type": "string"},
-            "secretKey": {"type": "string"},
-            "defaultSecretValue": {"type": "string"}
-          }
+            "defaultSecretValue": {
+              "description": "\nDefault Secret-Value.\nignored when `authTokens.useExistingSecret: true`",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "defaultSecretValue",
+              "type": "array"
+            }
+          },
+          "required": [
+            "defaultSecretValue"
+          ],
+          "title": "authUsers",
+          "type": "object"
         },
-        "authAccess": {
-          "type": "object",
-          "properties": {
-            "useExistingSecret": {"type": "boolean"},
-            "secretName": {"type": "string"},
-            "secretKey": {"type": "string"},
-            "defaultSecretValue": {"type": "string"}
-          }
+        "secretKey": {
+          "default": "auth.yaml",
+          "description": "\nSecret-key to the auth-file",
+          "title": "secretKey",
+          "type": "string"
+        },
+        "secretName": {
+          "default": "",
+          "description": "\nOverride the name of the Secret",
+          "title": "secretName",
+          "type": "string"
+        },
+        "useExistingSecret": {
+          "default": false,
+          "description": "\nWhether to use an existing Secret or not",
+          "title": "useExistingSecret",
+          "type": "boolean"
         }
-      }
+      },
+      "required": [
+        "useExistingSecret",
+        "secretName",
+        "secretKey",
+        "authTokens",
+        "authUsers",
+        "authAccess"
+      ],
+      "title": "authentication",
+      "type": "object"
     },
-
-    "persistence": {
-      "type": "object",
+    "extraContainers": {
+      "description": "\nList of sidecar-Containers",
+      "items": {
+        "required": []
+      },
+      "title": "extraContainers",
+      "type": "array"
+    },
+    "extraIngressRoutes": {
+      "description": "\nMap of additional IngressRoute-resources",
+      "required": [],
+      "title": "extraIngressRoutes",
+      "type": "object"
+    },
+    "extraInitContainers": {
+      "description": "=======================================================================\nContainers specifications\n=======================================================================\n\nList of additional init-Containers",
+      "items": {
+        "required": []
+      },
+      "title": "extraInitContainers",
+      "type": "array"
+    },
+    "extraServices": {
+      "description": "\nAdditional Services",
+      "required": [],
+      "title": "extraServices",
+      "type": "object"
+    },
+    "extraVolumes": {
+      "description": "\nAdditional Volumes",
+      "items": {
+        "required": []
+      },
+      "title": "extraVolumes",
+      "type": "array"
+    },
+    "global": {
+      "description": "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
+      "required": [],
+      "title": "global",
+      "type": "object"
+    },
+    "httpIngressRoute": {
+      "additionalProperties": false,
+      "description": "=================================================================\nIngress specifications\n=================================================================\n",
       "properties": {
-        "enabled": {"type": "boolean"},
-        "emptyDir": {"type": "object"},
-        "persistentVolumeClaim": {
-          "type": "object",
-          "properties": {
-            "useExistingPVC": {"type": "boolean"},
-            "storageClassName": {"type": "string"},
-            "claimName": {"type": "string"},
-            "accessModes": {"type": "array"},
-            "storageRequest": {"type": "string"},
-            "extraSpecs": {"type": "object"}
-          }
+        "certResolver": {
+          "default": "",
+          "description": "\nName of the TLS-cert-resolver",
+          "title": "certResolver",
+          "type": "string"
+        },
+        "enabled": {
+          "default": false,
+          "description": "\nWhether to enable the IngressRoute",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "entryPoints": {
+          "description": "\nList of existing entry-points",
+          "items": {
+            "required": []
+          },
+          "title": "entryPoints",
+          "type": "array"
+        },
+        "name": {
+          "default": "",
+          "description": "\nOverride name of IngressRoute resource",
+          "title": "name",
+          "type": "string"
+        },
+        "refMiddlewares": {
+          "description": "\nList of names of existing Middlwares",
+          "items": {
+            "required": []
+          },
+          "title": "refMiddlewares",
+          "type": "array"
+        },
+        "routeMatch": {
+          "default": "Host(``)",
+          "description": "\nRoute-Match",
+          "title": "routeMatch",
+          "type": "string"
         }
-      }
+      },
+      "required": [
+        "enabled",
+        "name",
+        "entryPoints",
+        "routeMatch",
+        "certResolver",
+        "refMiddlewares"
+      ],
+      "title": "httpIngressRoute",
+      "type": "object"
     },
-
-    "ingressRoute": {
-      "type": "object",
+    "httpService": {
+      "additionalProperties": false,
+      "description": "=======================================================================\nService specifications\n=======================================================================\n",
       "properties": {
-        "enabled": {"type": "boolean"},
-        "entryPoints": {"type": "array"},
-        "routeMatch": {"type": "string"},
-        "certResolver": {"type": "string"}
-      }
+        "additionalSpecs": {
+          "description": "\nAdditional specifications for the Service",
+          "required": [],
+          "title": "additionalSpecs",
+          "type": "object"
+        },
+        "serviceName": {
+          "default": "http",
+          "description": "\nName of the HTTP-Service",
+          "title": "serviceName",
+          "type": "string"
+        },
+        "servicePortName": {
+          "default": "http-service-port",
+          "description": "\nName of the HTTP-Service-HTTP-port",
+          "title": "servicePortName",
+          "type": "string"
+        },
+        "servicePortNumber": {
+          "default": 5000,
+          "description": "\nPort-number of the HTTP-Service-HTTP-port",
+          "title": "servicePortNumber",
+          "type": "integer"
+        },
+        "servicePortProtocol": {
+          "default": "TCP",
+          "description": "\nHTTP-Service HTTP-port protocol",
+          "title": "servicePortProtocol",
+          "type": "string"
+        },
+        "type": {
+          "default": "ClusterIP",
+          "description": "\nType of the Service resource",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serviceName",
+        "type",
+        "servicePortName",
+        "servicePortNumber",
+        "servicePortProtocol",
+        "additionalSpecs"
+      ],
+      "title": "httpService",
+      "type": "object"
     },
-
     "middlewares": {
-      "type": "object",
-      "properties": {
-        "name": {"type": "string"},
-        "spec": {"type": "object"}
-      }
+      "description": "\ne.g.:\n name: \"\"\n entryPoints: []\n routeMatch: Host(``)\n certResolver: \"\"\n refMiddlewares: []\n serviceName: \"\"\n servicePortNumber: \"\"\n\nList of middlewares added to the IngressRoute\nignored when (`ingressRoute.enabled: false`)",
+      "required": [],
+      "title": "middlewares",
+      "type": "object"
     },
-
-    "serverConfig": {
-      "type": "object",
+    "nodeSelector": {
+      "description": "\nKubernetes only schedules the Pod onto nodes that have each of the labels you specify",
+      "required": [],
+      "title": "nodeSelector",
+      "type": "object"
+    },
+    "ntfyContainer": {
+      "additionalProperties": false,
       "properties": {
-        "useExistingConfigMap": {"type": "boolean"},
-        "configMapName": {"type": "string"},
-        "configMapItemKey": {"type": "string"},
-        "dynamicValues": {
-          "type": "object",
+        "extraArgs": {
+          "description": "\nAdditional Container-arguments",
+          "items": {
+            "required": []
+          },
+          "title": "extraArgs",
+          "type": "array"
+        },
+        "extraEnvs": {
+          "description": "\nAdditional environment-Variables",
+          "items": {
+            "required": []
+          },
+          "title": "extraEnvs",
+          "type": "array"
+        },
+        "extraPorts": {
+          "description": "\nExpose additional Container-ports",
+          "required": [],
+          "title": "extraPorts",
+          "type": "object"
+        },
+        "extraVolumeMounts": {
+          "description": "e.g.:\n additionalPort:\n   name: \"additional-port\"\n   containerPort: 1337\n\nAdditional VolumeMounts",
+          "items": {
+            "required": []
+          },
+          "title": "extraVolumeMounts",
+          "type": "array"
+        },
+        "httpPort": {
+          "additionalProperties": false,
+          "description": "\nContainer ports",
           "properties": {
-            "extraConfig": {"type": "string"},
-            "behindProxy": {"type": "boolean"},
-            "proxyForwardedHeader": {"type": "string"},
-            "baseURL": {"type": "string"},
-            "attachments": {
-              "type": "object",
+            "containerPort": {
+              "default": 5000,
+              "description": "\nExposed Container-Port",
+              "title": "containerPort",
+              "type": "integer"
+            },
+            "name": {
+              "default": "http",
+              "description": "\nName of the Container-port",
+              "title": "name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "containerPort"
+          ],
+          "title": "httpPort",
+          "type": "object"
+        },
+        "image": {
+          "additionalProperties": false,
+          "properties": {
+            "pullPolicy": {
+              "default": "IfNotPresent",
+              "description": "\nContainer-Image pull-policy",
+              "title": "pullPolicy",
+              "type": "string"
+            },
+            "registry": {
+              "default": "docker.io",
+              "description": "\nContainer-Image registry",
+              "title": "registry",
+              "type": "string"
+            },
+            "repository": {
+              "default": "binwiederhier/ntfy",
+              "description": "\nContainer-Image repository",
+              "title": "repository",
+              "type": "string"
+            },
+            "tag": {
+              "default": "",
+              "description": "\nContainer-Image-Tag (overrides `.Chart.AppVersion`)",
+              "title": "tag",
+              "type": "string"
+            }
+          },
+          "required": [
+            "registry",
+            "repository",
+            "tag",
+            "pullPolicy"
+          ],
+          "title": "image",
+          "type": "object"
+        },
+        "livenessProbe": {
+          "additionalProperties": false,
+          "description": "\nLiveness-Probe",
+          "properties": {
+            "failureThreshold": {
+              "default": 3,
+              "title": "failureThreshold",
+              "type": "integer"
+            },
+            "initialDelaySeconds": {
+              "default": 5,
+              "title": "initialDelaySeconds",
+              "type": "integer"
+            },
+            "periodSeconds": {
+              "default": 10,
+              "title": "periodSeconds",
+              "type": "integer"
+            },
+            "tcpSocket": {
+              "additionalProperties": false,
               "properties": {
-                "enabled": {"type": "boolean"},
-                "cacheDir": {"type": "string"},
-                "totalSizeLimit": {"type": "string"},
-                "fileSizeLimit": {"type": "string"},
-                "emptyDuration": {"type": "string"}
-              }
+                "port": {
+                  "default": "http",
+                  "title": "port",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "port"
+              ],
+              "title": "tcpSocket",
+              "type": "object"
+            }
+          },
+          "required": [
+            "tcpSocket",
+            "initialDelaySeconds",
+            "periodSeconds",
+            "failureThreshold"
+          ],
+          "title": "livenessProbe",
+          "type": "object"
+        },
+        "readinessProbe": {
+          "description": "\nReadiness-Probe",
+          "required": [],
+          "title": "readinessProbe",
+          "type": "object"
+        },
+        "resources": {
+          "description": "\nContainer Resources",
+          "required": [],
+          "title": "resources",
+          "type": "object"
+        },
+        "securityContext": {
+          "additionalProperties": false,
+          "description": "\nContainer Security Context",
+          "properties": {
+            "allowPrivilegeEscalation": {
+              "default": false,
+              "title": "allowPrivilegeEscalation",
+              "type": "boolean"
+            },
+            "capabilities": {
+              "additionalProperties": false,
+              "properties": {
+                "drop": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "required": []
+                  },
+                  "title": "drop",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "drop"
+              ],
+              "title": "capabilities",
+              "type": "object"
+            },
+            "privileged": {
+              "default": false,
+              "title": "privileged",
+              "type": "boolean"
+            },
+            "runAsGroup": {
+              "default": 10000,
+              "title": "runAsGroup",
+              "type": "integer"
+            },
+            "runAsNonRoot": {
+              "default": true,
+              "title": "runAsNonRoot",
+              "type": "boolean"
+            },
+            "runAsUser": {
+              "default": 10000,
+              "title": "runAsUser",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "runAsUser",
+            "runAsGroup",
+            "runAsNonRoot",
+            "allowPrivilegeEscalation",
+            "privileged",
+            "capabilities"
+          ],
+          "title": "securityContext",
+          "type": "object"
+        },
+        "startupProbe": {
+          "description": "\nStartup-Probe",
+          "required": [],
+          "title": "startupProbe",
+          "type": "object"
+        }
+      },
+      "required": [
+        "image",
+        "securityContext",
+        "resources",
+        "httpPort",
+        "extraPorts",
+        "extraVolumeMounts",
+        "extraEnvs",
+        "extraArgs",
+        "startupProbe",
+        "readinessProbe",
+        "livenessProbe"
+      ],
+      "title": "ntfyContainer",
+      "type": "object"
+    },
+    "persistence": {
+      "additionalProperties": false,
+      "description": "=================================================================\nPersistence specifications\n=================================================================",
+      "properties": {
+        "emptyDir": {
+          "additionalProperties": false,
+          "description": "\nEmptyDir-Object that is being used when persistence is disabled.",
+          "properties": {
+            "medium": {
+              "default": "Memory",
+              "title": "medium",
+              "type": "string"
+            },
+            "sizeLimit": {
+              "default": "1Gi",
+              "title": "sizeLimit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sizeLimit",
+            "medium"
+          ],
+          "title": "emptyDir",
+          "type": "object"
+        },
+        "enabled": {
+          "default": false,
+          "description": "\nWhether to enable persistence for 'cache.db' and 'user.db' (enables PVC)\nOtherwise an emptyDir gets used the the databases.",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "persistentVolumeClaim": {
+          "additionalProperties": false,
+          "properties": {
+            "accessModes": {
+              "description": "\nAccess-Modes of the PVC.\nignored when `useExistingPVC: false`",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "required": []
+              },
+              "title": "accessModes",
+              "type": "array"
+            },
+            "claimName": {
+              "default": "",
+              "description": "\nName of the PVC",
+              "title": "claimName",
+              "type": "string"
+            },
+            "extraSpecs": {
+              "description": "\nadditional specs for the PVC.\nignored when `useExistingPVC: false`",
+              "required": [],
+              "title": "extraSpecs",
+              "type": "object"
+            },
+            "storageClassName": {
+              "default": "",
+              "description": "\nStorageClassName of the PVC.\nignored when `useExistingPVC: false`",
+              "title": "storageClassName",
+              "type": "string"
+            },
+            "storageRequest": {
+              "default": "5Gi",
+              "description": "\n`resources.storage.request` for the PVC.\nignored when `useExistingPVC: false`",
+              "title": "storageRequest",
+              "type": "string"
+            },
+            "useExistingPVC": {
+              "default": false,
+              "description": "\nWhether to use an existing PersistentVolumeClaim or not.",
+              "title": "useExistingPVC",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "useExistingPVC",
+            "storageClassName",
+            "claimName",
+            "accessModes",
+            "storageRequest",
+            "extraSpecs"
+          ],
+          "title": "persistentVolumeClaim",
+          "type": "object"
+        }
+      },
+      "required": [
+        "enabled",
+        "emptyDir",
+        "persistentVolumeClaim"
+      ],
+      "title": "persistence",
+      "type": "object"
+    },
+    "podAnnotations": {
+      "description": "\nAdditional Pod-annotations",
+      "required": [],
+      "title": "podAnnotations",
+      "type": "object"
+    },
+    "podLabels": {
+      "description": "\nAdditional Pod-Labels",
+      "required": [],
+      "title": "podLabels",
+      "type": "object"
+    },
+    "podSecurityContext": {
+      "additionalProperties": false,
+      "description": "\nPod Security Context",
+      "properties": {
+        "fsGroup": {
+          "default": 10000,
+          "title": "fsGroup",
+          "type": "integer"
+        },
+        "runAsGroup": {
+          "default": 10000,
+          "title": "runAsGroup",
+          "type": "integer"
+        },
+        "runAsNonRoot": {
+          "default": true,
+          "title": "runAsNonRoot",
+          "type": "boolean"
+        },
+        "runAsUser": {
+          "default": 10000,
+          "title": "runAsUser",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runAsUser",
+        "runAsGroup",
+        "fsGroup",
+        "runAsNonRoot"
+      ],
+      "title": "podSecurityContext",
+      "type": "object"
+    },
+    "replicaCount": {
+      "default": 1,
+      "description": "=======================================================================\nPod specifications\n=======================================================================\n\nNumber of Pods",
+      "title": "replicaCount",
+      "type": "integer"
+    },
+    "serverConfig": {
+      "additionalProperties": false,
+      "description": "=================================================================\nConfig-files specifications\n=================================================================",
+      "properties": {
+        "configMapItemKey": {
+          "default": "server.yaml",
+          "description": "\nKey to the ConfigMap-item",
+          "title": "configMapItemKey",
+          "type": "string"
+        },
+        "configMapName": {
+          "default": "",
+          "description": "\nName of the ConfigMap",
+          "title": "configMapName",
+          "type": "string"
+        },
+        "dynamicValues": {
+          "additionalProperties": false,
+          "description": "\nignored when `useExistingConfigMap: true`",
+          "properties": {
+            "attachments": {
+              "additionalProperties": false,
+              "properties": {
+                "cacheDir": {
+                  "default": "/var/lib/ntfy",
+                  "description": "\nThe cache directory for attached files",
+                  "title": "cacheDir",
+                  "type": "string"
+                },
+                "enabled": {
+                  "default": false,
+                  "description": "\nWhether to enable attachments.\n`baseURL` and `attachments.cacheDir` has to be set!",
+                  "title": "enabled",
+                  "type": "boolean"
+                },
+                "expiryDuration": {
+                  "default": "3h",
+                  "description": "\nThe duration after which uploaded attachments will be deleted (e.g. 3h, 20h)",
+                  "title": "expiryDuration",
+                  "type": "string"
+                },
+                "fileSizeLimit": {
+                  "default": "15M",
+                  "description": "\nThe per-file attachment size limit (e.g. 300k, 2M, 100M)",
+                  "title": "fileSizeLimit",
+                  "type": "string"
+                },
+                "totalSizeLimit": {
+                  "default": "5G",
+                  "description": "\nThe limit of the on-disk attachment cache directory (total size)",
+                  "title": "totalSizeLimit",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "enabled",
+                "cacheDir",
+                "totalSizeLimit",
+                "fileSizeLimit",
+                "expiryDuration"
+              ],
+              "title": "attachments",
+              "type": "object"
+            },
+            "authDefaultAccess": {
+              "default": "deny-all",
+              "description": "\nauth-default-access",
+              "title": "authDefaultAccess",
+              "type": "string"
+            },
+            "authFile": {
+              "default": "/var/lib/ntfy/user.db",
+              "description": "\nauth-file",
+              "title": "authFile",
+              "type": "string"
+            },
+            "baseURL": {
+              "default": "",
+              "description": "\nPublic facing base URL of the service",
+              "title": "baseURL",
+              "type": "string"
+            },
+            "behindProxy": {
+              "default": false,
+              "description": "\nWhether NTFY is behind a Proxy",
+              "title": "behindProxy",
+              "type": "boolean"
+            },
+            "cacheBatchSize": {
+              "default": 0,
+              "description": "\nAllow enabling async batch writing of messages.\nIf set, messages will be queued and written to the database in batches of the given\nsize, or after the given timeout. This is only required for high volume servers.",
+              "title": "cacheBatchSize",
+              "type": "integer"
+            },
+            "cacheBatchTimeout": {
+              "default": "0ms",
+              "description": "\nAllow enabling async batch writing of messages.\nIf set, messages will be queued and written to the database in batches of the given\nsize, or after the given timeout. This is only required for high volume servers.",
+              "title": "cacheBatchTimeout",
+              "type": "string"
+            },
+            "cacheDuration": {
+              "default": "48h",
+              "description": "\nDefines the duration for which messages will be buffered\nbefore they are deleted",
+              "title": "cacheDuration",
+              "type": "string"
+            },
+            "cacheFile": {
+              "default": "/var/lib/ntfy/cache.db",
+              "description": "\nMessages are cached in a local SQLite database instead of only in-memory",
+              "title": "cacheFile",
+              "type": "string"
+            },
+            "cacheStartupQueries": {
+              "default": "",
+              "description": "\nAllows to run commands when the database is initialized",
+              "title": "cacheStartupQueries",
+              "type": "string"
+            },
+            "disallowedTopics": {
+              "description": "\nTopic names that are not allowed",
+              "items": {
+                "required": []
+              },
+              "title": "disallowedTopics",
+              "type": "array"
+            },
+            "enableLogin": {
+              "default": true,
+              "description": "\nWhether to allow users to log in via the web app, or API",
+              "title": "enableLogin",
+              "type": "boolean"
+            },
+            "enableMetrics": {
+              "default": false,
+              "description": "\nWhether to enable Prometheus-style metrics via a `/metrics` endpoint \nor on a dedicated listen IP/port",
+              "title": "enableMetrics",
+              "type": "boolean"
+            },
+            "enableReservations": {
+              "default": false,
+              "description": "\nWhether to allow users to reserve topics (if their tier allows it)",
+              "title": "enableReservations",
+              "type": "boolean"
+            },
+            "enableSignup": {
+              "default": false,
+              "description": "\nWhether to allow users to sign up via the web app, or API.\n`enableLogin` needs to be set when enabled.",
+              "title": "enableSignup",
+              "type": "boolean"
+            },
+            "extraConfig": {
+              "default": "",
+              "description": "\nAppend additional lines to the server-config-file",
+              "title": "extraConfig",
+              "type": "string"
+            },
+            "logFile": {
+              "default": "",
+              "description": "\nFilename to write logs to. If this is not set, ntfy logs to stderr.",
+              "title": "logFile",
+              "type": "string"
+            },
+            "logFormat": {
+              "default": "json",
+              "description": "logLevelOverrides:\n - \"tag=manager -\u003e trace\"\n - \"visitor_ip=1.2.3.4 -\u003e debug\"\n - \"time_taken_ms -\u003e debug\"\n\nDefines the output format, can be \"text\" (default) or \"json\"",
+              "title": "logFormat",
+              "type": "string"
+            },
+            "logLevel": {
+              "default": "info",
+              "description": "\nDefines the default log level",
+              "title": "logLevel",
+              "type": "string"
+            },
+            "logLevelOverrides": {
+              "description": "\nLog-level-overrides (for debugging, only use temporarily)",
+              "items": {
+                "required": []
+              },
+              "title": "logLevelOverrides",
+              "type": "array"
+            },
+            "managerInterval": {
+              "default": "1m",
+              "description": "\nInterval in which the manager prunes old messages, deletes topics\nand prints the stats",
+              "title": "managerInterval",
+              "type": "string"
+            },
+            "metricsListenHttp": {
+              "default": "",
+              "description": "\nExposes the metrics endpoint via a dedicated [IP]:port.\nIf set, this option implicitly enables metrics as well.",
+              "title": "metricsListenHttp",
+              "type": "string"
+            },
+            "proxyForwardedHeader": {
+              "default": "",
+              "description": "\nForwarded Proxy-Header (e.g. \"X-Forwarded-For\")",
+              "title": "proxyForwardedHeader",
+              "type": "string"
+            },
+            "proxyTrustedHosts": {
+              "default": "",
+              "description": "\nA comma-separated list of IP addresses, hostnames or CIDRs that are removed from \nthe forwarded header to determine the real IP address (e.g. \"1.2.3.4, 5.6.7.8\")",
+              "title": "proxyTrustedHosts",
+              "type": "string"
             },
             "rateLimits": {
-              "type": "object",
+              "additionalProperties": false,
               "properties": {
-                "visitorSubscriberRateLimiting": {"type": "boolean"},
-                "messageSizeLimit": {"type": "string"},
-                "messageDelayLimit": {"type": "string"},
-                "globalTopicLimit": {"type": "integer", "minimum": 0},
-                "visitorSubscriptionLimit": {"type": "integer", "minimum": 0},
-                "visitorRequestLimitBurst": {"type": "integer", "minItems": 0},
-                "visitorRequestLimitReplenish": {"type": "string"},
-                "visitorRequestLimitExemptHosts": {"type": "string"},
-                "visitorMessageDailyLimit": {"type": "integer", "minimum": 0},
-                "visitorAttachmentTotalSizeLimit": {"type": "string"},
-                "visitorAttachmentDailyBandwidthLimit": {"type": "string"}
-              }
+                "globalTopicLimit": {
+                  "default": 15000,
+                  "description": "\nTotal number of topics before the server rejects new topics",
+                  "title": "globalTopicLimit",
+                  "type": "integer"
+                },
+                "messageDelayLimit": {
+                  "default": "3d",
+                  "description": "\nThe max delay of a message when using the \"Delay\" header",
+                  "title": "messageDelayLimit",
+                  "type": "string"
+                },
+                "messageSizeLimit": {
+                  "default": "4k",
+                  "description": "\nThe max size of a message body",
+                  "title": "messageSizeLimit",
+                  "type": "string"
+                },
+                "visitorAttachmentDailyBandwidthLimit": {
+                  "default": "500M",
+                  "description": "\nThe total daily attachment download/upload traffic limit per visitor",
+                  "title": "visitorAttachmentDailyBandwidthLimit",
+                  "type": "string"
+                },
+                "visitorAttachmentTotalSizeLimit": {
+                  "default": "100M",
+                  "description": "\nThe total storage limit used for attachments per visitor",
+                  "title": "visitorAttachmentTotalSizeLimit",
+                  "type": "string"
+                },
+                "visitorMessageDailyLimit": {
+                  "default": 0,
+                  "description": "\nHard daily limit of messages per visitor and day. The limit is reset\nevery day at midnight UTC. If the limit is not set (or set to zero), the request\nlimit (see above) governs the upper limit.",
+                  "title": "visitorMessageDailyLimit",
+                  "type": "integer"
+                },
+                "visitorRequestLimitBurst": {
+                  "default": 60,
+                  "description": "\nThe initial bucket of requests each visitor has",
+                  "title": "visitorRequestLimitBurst",
+                  "type": "integer"
+                },
+                "visitorRequestLimitExemptHosts": {
+                  "default": "",
+                  "description": "\nA comma-separated list of hostnames, IPs or CIDRs to be\nexempt from request rate limiting. Hostnames are resolved at the time the server is started.\nExample: \"1.2.3.4,ntfy.example.com,8.7.6.0/24\"",
+                  "title": "visitorRequestLimitExemptHosts",
+                  "type": "string"
+                },
+                "visitorRequestLimitReplenish": {
+                  "default": "5s",
+                  "description": "\nThe rate at which the bucket is refilled",
+                  "title": "visitorRequestLimitReplenish",
+                  "type": "string"
+                },
+                "visitorSubscriberRateLimiting": {
+                  "default": false,
+                  "description": "\nWhether to enable subscriber-based rate limiting (mostly used for UnifiedPush)",
+                  "title": "visitorSubscriberRateLimiting",
+                  "type": "boolean"
+                },
+                "visitorSubscriptionLimit": {
+                  "default": 30,
+                  "description": "\nNumber of subscriptions per visitor (IP address)",
+                  "title": "visitorSubscriptionLimit",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "visitorSubscriberRateLimiting",
+                "messageSizeLimit",
+                "messageDelayLimit",
+                "globalTopicLimit",
+                "visitorSubscriptionLimit",
+                "visitorRequestLimitBurst",
+                "visitorRequestLimitReplenish",
+                "visitorRequestLimitExemptHosts",
+                "visitorMessageDailyLimit",
+                "visitorAttachmentTotalSizeLimit",
+                "visitorAttachmentDailyBandwidthLimit"
+              ],
+              "title": "rateLimits",
+              "type": "object"
             },
-            "authFile": {"type": "string"},
-            "authDefaultAccess": {"type": "string"},
-            "authUsers": {"type": "array"},
-            "authAccess": {"type": "array"},
-            "authTokens": {"type": "array"},
-            "cacheFile": {"type": "string"},
-            "cacheDuration": {"type": "string"},
-            "cacheBatchSize": {"type": "integer", "minimum": 0},
-            "cacheBatchTimeout": {"type": "string"},
-            "cacheStartupQueries": {"type": "string"},
-            "managerInterval": {"type": "string"},
-            "disallowedTopics": {"type": "array"},
-            "webRoot": {"type": "string"},
-            "enableSignup": {"type": "boolean"},
-            "requireLogin": {"type": "boolean"},
-            "enableLogin": {"type": "boolean"},
-            "enableReservations": {"type": "boolean"},
-            "enableMetrics": {"type": "boolean"},
-            "logLevel": {"type": "string"},
-            "logLevelOverrides": {"type": "array"},
-            "logFormat": {"type": "string"},
-            "logFile": {"type": "string"}
-          }
+            "requireLogin": {
+              "default": true,
+              "description": "\nWhether to redirect users to the login page if they are not logged in (disallows web app access without login).\n`enableLogin` needs to be set when enabled.",
+              "title": "requireLogin",
+              "type": "boolean"
+            },
+            "webRoot": {
+              "default": "/",
+              "description": "disallowedTopics:\n - Test\n - Not-Allowed\n - NotAllowed\n - Invalid\n\nDefines the root path of the web app, or disables the web app entirely",
+              "title": "webRoot",
+              "type": "string"
+            }
+          },
+          "required": [
+            "extraConfig",
+            "baseURL",
+            "behindProxy",
+            "proxyForwardedHeader",
+            "proxyTrustedHosts",
+            "attachments",
+            "rateLimits",
+            "authFile",
+            "authDefaultAccess",
+            "cacheFile",
+            "cacheDuration",
+            "cacheBatchSize",
+            "cacheBatchTimeout",
+            "cacheStartupQueries",
+            "managerInterval",
+            "disallowedTopics",
+            "webRoot",
+            "enableSignup",
+            "requireLogin",
+            "enableLogin",
+            "enableReservations",
+            "enableMetrics",
+            "metricsListenHttp",
+            "logLevel",
+            "logLevelOverrides",
+            "logFormat",
+            "logFile"
+          ],
+          "title": "dynamicValues",
+          "type": "object"
+        },
+        "useExistingConfigMap": {
+          "default": false,
+          "description": "\nWhether to use an existing ConfigMap instead of creating one.",
+          "title": "useExistingConfigMap",
+          "type": "boolean"
         }
-      }
+      },
+      "required": [
+        "useExistingConfigMap",
+        "configMapName",
+        "configMapItemKey",
+        "dynamicValues"
+      ],
+      "title": "serverConfig",
+      "type": "object"
+    },
+    "strategy": {
+      "additionalProperties": false,
+      "description": "\nThe strategy used to replace old Pods by new ones\nhttps://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy",
+      "properties": {
+        "type": {
+          "default": "Recreate",
+          "title": "type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "strategy",
+      "type": "object"
+    },
+    "tolerations": {
+      "description": "\nTolerations allow the scheduler to schedule pods with matching taints",
+      "items": {
+        "required": []
+      },
+      "title": "tolerations",
+      "type": "array"
     }
   },
-
   "required": [
     "replicaCount",
-    "strategy"
+    "strategy",
+    "podSecurityContext",
+    "podAnnotations",
+    "podLabels",
+    "nodeSelector",
+    "affinity",
+    "tolerations",
+    "extraVolumes",
+    "extraInitContainers",
+    "extraContainers",
+    "ntfyContainer",
+    "httpService",
+    "extraServices",
+    "authentication",
+    "persistence",
+    "httpIngressRoute",
+    "extraIngressRoutes",
+    "middlewares",
+    "serverConfig"
   ],
-
-  "title": "Values",
   "type": "object"
 }

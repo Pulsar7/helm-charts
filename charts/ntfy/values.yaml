@@ -90,22 +90,31 @@ ntfyContainer:
     runAsNonRoot: true
     allowPrivilegeEscalation: false
     privileged: false
+    capabilities:
+      drop:
+        - ALL
   #
   # -- Container Resources
   # @section -- NTFY-Container specifications
   resources: {}
   #
   # Container ports
-  ports:
-    http:
-      #
-      # -- Exposed Container-Port
-      # @section -- NTFY-Container/ports/http specifications
-      containerPort: 5000
-      #
-      # -- Protocol
-      # @section -- NTFY-Container/ports/http specifications
-      protocol: TCP
+  httpPort:
+    #
+    # -- Name of the Container-port
+    # @section -- NTFY-Container/HTTP-Port specifications
+    name: "http"
+    #
+    # -- Exposed Container-Port
+    # @section -- NTFY-Container/HTTP-Port specifications
+    containerPort: 5000
+  #
+  # Expose additional Container-ports
+  extraPorts: {}
+  # e.g.:
+  #  additionalPort:
+  #    name: "additional-port"
+  #    containerPort: 1337
   #
   # -- Additional VolumeMounts
   # @section -- NTFY-Container specifications
@@ -129,103 +138,103 @@ ntfyContainer:
   #
   # -- Liveness-Probe
   # @section -- NTFY-Container specifications
-  livenessProbe: {}
+  livenessProbe:
+    tcpSocket:
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
 
 
 # =======================================================================
 # Service specifications
 # =======================================================================
-service:
+#
+httpService:
   #
-  # -- Name of the NTFY-Service resource
-  # @section -- NTFY-Service specifications
-  serviceName: ntfy-http
+  # -- Name of the HTTP-Service
+  # @section -- HTTP-Service specifications
+  serviceName: "http"
   #
-  # -- Type of the NTFY-Service resource
-  # @section -- NTFY-Service specifications
+  # -- Type of the Service resource
+  # @section -- HTTP-API-Service specifications
   type: ClusterIP
-  # @ignored
-  ports:
-    #
-    # HTTP-port
-    http:
-      #
-      # -- Exposed Service-port
-      # @section -- NTFY-Service specifications
-      portNumber: 5000
-      #
-      # -- Exposed Container-port name
-      # @section -- NTFY-Service specifications
-      targetPort: http
-      #
-      # -- Protocol
-      # @section -- NTFY-Service specifications
-      protocol: TCP
+  #
+  # -- Name of the HTTP-Service-HTTP-port
+  # @section -- HTTP-Service specifications
+  servicePortName: "http-service-port"
+  #
+  # -- Port-number of the HTTP-Service-HTTP-port
+  # @section -- HTTP-Service specifications
+  servicePortNumber: 5000
+  #
+  # -- HTTP-Service HTTP-port protocol
+  # @section -- HTTP-Service specifications
+  servicePortProtocol: TCP
+  #
+  # -- Additional specifications for the Service
+  # @section -- HTTP-Service specifications
+  additionalSpecs: {}
+#
+# -- Additional Services
+# @section -- Additional-Service specifications
+extraServices: {}
+# e.g.:
+#  additionalService:
+#    name: "name-of-additional-service"
+#    type: "ClusterIP"
+#    additionalSpecs: {}
+#    ports:
+#      testPort:
+#        name: "service-test-port-name"
+#        portNumber: 1337
+#        targetPort: 1338
+#        protocol: TCP
 
 
 # =======================================================================
 # Authentication specifications
 # =======================================================================
+#
 authentication:
+  #
+  # -- Whether to use an existing Secret or not
+  # @section -- NTFY-Authentication specifications
+  useExistingSecret: false
+  #
+  # -- Override the name of the Secret
+  # @section -- NTFY-Authentication specifications
+  secretName: ""
+  #
+  # -- Secret-key to the auth-file
+  # @section -- NTFY-Authentication specifications
+  secretKey: "auth.yaml"
+  #
   authTokens:
-    #
-    # -- Whether to use an existing Secret or not
-    # @section -- NTFY-Authentication specifications
-    useExistingSecret: false
-    #
-    # -- Name of the Secret for Authentication-Tokens.
-    # @section -- NTFY-Authentication specifications
-    secretName: ""
-    #
-    # -- Secret-Key Name for Authentication-Tokens
-    # @section -- NTFY-Authentication specifications
-    secretKey: "auth-tokens"
     #
     # -- Default Secret-Value.
     # ignored when `authTokens.useExistingSecret: true`
     # @section -- NTFY-Authentication specifications
-    defaultSecretValue: |-
-      test-user:tk_84t6qy4qxadevc37jbqty4q8xlpzl:Test-Token for Test-User
+    defaultSecretValue:
+      - "test-user:tk_84t6qy4qxadevc37jbqty4q8xlpzl:Test-Token for Test-User"
   #
   authUsers:
     #
-    # -- Whether to use an existing Secret or not
-    # @section -- NTFY-Authentication specifications
-    useExistingSecret: false
-    #
-    # -- Name of the Secret for Authentication-Users.
-    # @section -- NTFY-Authentication specifications
-    secretName: ""
-    #
-    # -- Secret-Key Name for Authentication-Users
-    # @section -- NTFY-Authentication specifications
-    secretKey: "auth-users"
-    #
     # -- Default Secret-Value.
     # ignored when `authTokens.useExistingSecret: true`
     # @section -- NTFY-Authentication specifications
-    defaultSecretValue: |-
-      test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin,test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user
+    defaultSecretValue:
+      - "test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin"
+      - "test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user"
   #
   authAccess:
     #
-    # -- Whether to use an existing Secret or not
-    # @section -- NTFY-Authentication specifications
-    useExistingSecret: false
-    #
-    # -- Name of the Secret for Authentication-Access.
-    # @section -- NTFY-Authentication specifications
-    secretName: ""
-    #
-    # -- Secret-Key Name for Authentication-Access
-    # @section -- NTFY-Authentication specifications
-    secretKey: "auth-access"
-    #
     # -- Default Secret-Value.
     # ignored when `authTokens.useExistingSecret: true`
     # @section -- NTFY-Authentication specifications
-    defaultSecretValue: |-
-      test-user:TestTopic:rw
+    defaultSecretValue:
+      - "test-user:TestTopic:rw"
+      - "test-user:AnotherTestTopic:ro"
 
 
 # =================================================================
@@ -236,12 +245,13 @@ persistence:
   # -- Whether to enable persistence for 'cache.db' and 'user.db' (enables PVC)
   # Otherwise an emptyDir gets used the the databases.
   # @section -- NTFY-Persistence specifications
-  enabled: true
+  enabled: false
   #
   # -- EmptyDir-Object that is being used when persistence is disabled.
   # @section -- NTFY-Persistence specifications
   emptyDir:
     sizeLimit: 1Gi
+    medium: Memory
   #
   persistentVolumeClaim:
     #
@@ -277,23 +287,45 @@ persistence:
 # =================================================================
 # Ingress specifications
 # =================================================================
-ingressRoute:
+#
+httpIngressRoute:
   #
   # -- Whether to enable the IngressRoute
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   enabled: false
   #
-  # -- Entrypoints
-  # @section -- IngressRoute specifications
+  # -- Override name of IngressRoute resource
+  # @section -- HTTP-IngressRoute specifications
+  name: ""
+  #
+  # -- List of existing entry-points
+  # @section -- HTTP-IngressRoute specifications
   entryPoints: []
   #
   # -- Route-Match
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   routeMatch: Host(``)
   #
   # -- Name of the TLS-cert-resolver
-  # @section -- IngressRoute specifications
+  # @section -- HTTP-IngressRoute specifications
   certResolver: ""
+  #
+  # -- List of names of existing Middlwares
+  # @section -- HTTP-IngressRoute specifications
+  refMiddlewares: []
+#
+# -- Map of additional IngressRoute-resources
+# @section -- Extra-IngressRoute specifications
+extraIngressRoutes: {}
+#
+# e.g.:
+#  name: ""
+#  entryPoints: []
+#  routeMatch: Host(``)
+#  certResolver: ""
+#  refMiddlewares: []
+#  serviceName: ""
+#  servicePortNumber: ""
 #
 # -- List of middlewares added to the IngressRoute
 # ignored when (`ingressRoute.enabled: false`)
@@ -431,25 +463,6 @@ serverConfig:
     # @section -- Server-Config specifications
     authDefaultAccess: "deny-all"
     #
-    # -- auth-users (Secret is recommended instead)
-    # @section -- Server-Config specifications
-    authUsers: []
-    #authUsers:
-    #  - "test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin"
-    #  - "test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user"
-    #
-    # -- auth-access (Secret is recommended instead)
-    # @section -- Server-Config specifications
-    authAccess: []
-    #authAccess:
-    #  - "test-user:TestTopic:rw"
-    #
-    # -- auth-tokens (Secret is recommended instead)
-    # @section -- Server-Config specifications
-    authTokens: []
-    #authTokens:
-    #  - "test-user:tk_84t6qy4qxadevc37jbqty4q8xlpzl:Test-Token for Test-User"
-    #
     # -- Messages are cached in a local SQLite database instead of only in-memory
     # @section -- Server-Config specifications
     cacheFile: "/var/lib/ntfy/cache.db"
@@ -457,7 +470,7 @@ serverConfig:
     # -- Defines the duration for which messages will be buffered
     # before they are deleted
     # @section -- Server-Config specifications
-    cacheDuration: "72h"
+    cacheDuration: "48h"
     #
     # -- Allow enabling async batch writing of messages.
     # If set, messages will be queued and written to the database in batches of the given
@@ -501,11 +514,11 @@ serverConfig:
     # -- Whether to redirect users to the login page if they are not logged in (disallows web app access without login).
     # `enableLogin` needs to be set when enabled.
     # @section -- Server-Config specifications
-    requireLogin: false
+    requireLogin: true
     #
     # -- Whether to allow users to log in via the web app, or API
     # @section -- Server-Config specifications
-    enableLogin: false
+    enableLogin: true
     #
     # -- Whether to allow users to reserve topics (if their tier allows it)
     # @section -- Server-Config specifications
