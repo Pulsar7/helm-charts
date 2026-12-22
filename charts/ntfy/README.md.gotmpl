@@ -8,19 +8,19 @@
 You can optionally enable the `IngressRoute`-resource by enabling `.Values.ingressRoute.enabled` at the Helm-Values.
 Additionally, you can define `Middlewares` at `.Values.middlewares`.
 
-## Authentication
+## server.yaml
 
-By default a `test-admin` (role: **admin**) and `test-user` (role: **user**) is defined at the `.Values.authentication.authUsers`-block:
+By default this Helm chart deploys a configurable `server.yaml` at a ConfigMap.
+You can adjust its specifications at `serverConfig.dynamicValues`.
+If you want to reference your own existing ConfigMap, storing a `server.yaml`, by setting `serverConfig.useExistingConfigMap: true`.
 
-```YAML
-defaultSecretValue: |-
-  test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin,test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user
-```
+### Authentication
 
-Both (`test-admin` and `test-user`) use the same password: `lol1234`
+The `auth-user`, `auth-access` and `auth-tokens` are managed within a Secret that gets deployed by default.
+You can reference your own existing Secret by setting `authentication.useExistingSecret: true`.
 
-Currently, the `auth-users`, `auth-tokens` and `auth-access` configuration is stored as environment-variables at the Container.
-In the near future, the implementation may change to an init-container that adjusts the Server-configuration file at initialization instead.
+The default users `test-admin` and `test-user` share the password `lol1234`.
+
 
 {{ template "chart.requirementsSection" . }}
 

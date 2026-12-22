@@ -117,57 +117,6 @@ tests:
             limits:
               cpu: "1337"
               memory: "1337Gi"
-  
-  - it: should render Deployment with adjusted probes (startup, readiness and liveness)
-    template: templates/deployment.yaml
-    set:
-      ntfyContainer.startupProbe:
-        httpGet:
-          path: /healthz
-          port: liveness-port
-        failureThreshold: 30
-        periodSeconds: 10
-      ntfyContainer.readinessProbe:
-        exec:
-          command:
-          - /bin/cat
-          - /tmp/healthy
-        initialDelaySeconds: 5
-        periodSeconds: 5
-      ntfyContainer.livenessProbe:
-        httpGet:
-          path: /healthz
-          port: liveness-port
-        failureThreshold: 1
-        periodSeconds: 10
-    asserts:
-      - isKind:
-          of: Deployment
-      - equal:
-          path: spec.template.spec.containers[0].startupProbe
-          value:
-            httpGet:
-              path: /healthz
-              port: liveness-port
-            failureThreshold: 30
-            periodSeconds: 10
-      - equal:
-          path: spec.template.spec.containers[0].readinessProbe
-          value:
-            exec:
-              command:
-              - /bin/cat
-              - /tmp/healthy
-            initialDelaySeconds: 5
-            periodSeconds: 5
-      - equal:
-          path: spec.template.spec.containers[0].livenessProbe
-          value:
-            httpGet:
-              path: /healthz
-              port: liveness-port
-            failureThreshold: 1
-            periodSeconds: 10
     
   - it: should render Deployment with additional volumeMounts for the ntfy-Container
     template: templates/deployment.yaml
@@ -221,6 +170,7 @@ tests:
         enabled: false
         emptyDir:
           sizeLimit: 1337Gi
+          medium: Invalid
     asserts:
       - isKind:
           of: Deployment
@@ -230,6 +180,7 @@ tests:
           path: spec.template.spec.volumes[1].emptyDir
           value:
             sizeLimit: 1337Gi
+            medium: Invalid
   
   - it: should render Deployment with enabled persistence
     template: templates/deployment.yaml

@@ -1,27 +1,26 @@
 # ntfy
 
-Helm chart to deploy ntfy
+Custom Helm chart to deploy ntfy
 
-![Version: 0.3.1](https://img.shields.io/badge/Version-0.3.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.37.2](https://img.shields.io/badge/AppVersion-v2.37.2-informational?style=flat-square)
+![Version: 0.4.0](https://img.shields.io/badge/Version-0.4.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.38.4](https://img.shields.io/badge/AppVersion-v2.38.4-informational?style=flat-square)
 
 ## Ingress
 
 You can optionally enable the `IngressRoute`-resource by enabling `.Values.ingressRoute.enabled` at the Helm-Values.
 Additionally, you can define `Middlewares` at `.Values.middlewares`.
 
-## Authentication
+## server.yaml
 
-By default a `test-admin` (role: **admin**) and `test-user` (role: **user**) is defined at the `.Values.authentication.authUsers`-block:
+By default this Helm chart deploys a configurable `server.yaml` at a ConfigMap.
+You can adjust its specifications at `serverConfig.dynamicValues`.
+If you want to reference your own existing ConfigMap, storing a `server.yaml`, by setting `serverConfig.useExistingConfigMap: true`.
 
-```YAML
-defaultSecretValue: |-
-  test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin,test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user
-```
+### Authentication
 
-Both (`test-admin` and `test-user`) use the same password: `lol1234`
+The `auth-user`, `auth-access` and `auth-tokens` are managed within a Secret that gets deployed by default.
+You can reference your own existing Secret by setting `authentication.useExistingSecret: true`.
 
-Currently, the `auth-users`, `auth-tokens` and `auth-access` configuration is stored as environment-variables at the Container.
-In the near future, the implementation may change to an init-container that adjusts the Server-configuration file at initialization instead.
+The default users `test-admin` and `test-user` share the password `lol1234`.
 
 ## Values
 
@@ -43,18 +42,12 @@ In the near future, the implementation may change to an init-container that adju
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| authentication.authAccess.defaultSecretValue | string | `"test-user:TestTopic:rw"` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
-| authentication.authAccess.secretKey | string | `"auth-access"` | Secret-Key Name for Authentication-Access |
-| authentication.authAccess.secretName | string | `""` | Name of the Secret for Authentication-Access. |
-| authentication.authAccess.useExistingSecret | bool | `false` | Whether to use an existing Secret or not |
-| authentication.authTokens.defaultSecretValue | string | `"test-user:tk_84t6qy4qxadevc37jbqty4q8xlpzl:Test-Token for Test-User"` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
-| authentication.authTokens.secretKey | string | `"auth-tokens"` | Secret-Key Name for Authentication-Tokens |
-| authentication.authTokens.secretName | string | `""` | Name of the Secret for Authentication-Tokens. |
-| authentication.authTokens.useExistingSecret | bool | `false` | Whether to use an existing Secret or not |
-| authentication.authUsers.defaultSecretValue | string | `"test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin,test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user"` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
-| authentication.authUsers.secretKey | string | `"auth-users"` | Secret-Key Name for Authentication-Users |
-| authentication.authUsers.secretName | string | `""` | Name of the Secret for Authentication-Users. |
-| authentication.authUsers.useExistingSecret | bool | `false` | Whether to use an existing Secret or not |
+| authentication.authAccess.defaultSecretValue | list | `["test-user:TestTopic:rw","test-user:AnotherTestTopic:ro"]` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
+| authentication.authTokens.defaultSecretValue | list | `["test-user:tk_84t6qy4qxadevc37jbqty4q8xlpzl:Test-Token for Test-User"]` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
+| authentication.authUsers.defaultSecretValue | list | `["test-admin:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:admin","test-user:$2a$10$1Y//CVdFIQRYNfIITwqZDeqnh0bFSM/Bhxjis5gKItcgU0UrSNWAa:user"]` | Default Secret-Value. ignored when `authTokens.useExistingSecret: true` |
+| authentication.secretKey | string | `"auth.yaml"` | Secret-key to the auth-file |
+| authentication.secretName | string | `""` | Override the name of the Secret |
+| authentication.useExistingSecret | bool | `false` | Whether to use an existing Secret or not |
 
 ### Additional sidecar-Containers
 
@@ -67,6 +60,28 @@ In the near future, the implementation may change to an init-container that adju
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | extraInitContainers | list | `[]` | List of additional init-Containers |
+
+### Additional-Service specifications
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| extraServices | object | `{}` | Additional Services |
+
+### HTTP-Service specifications
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| httpService.additionalSpecs | object | `{}` | Additional specifications for the Service |
+| httpService.serviceName | string | `"http"` | Name of the HTTP-Service |
+| httpService.servicePortName | string | `"http-service-port"` | Name of the HTTP-Service-HTTP-port |
+| httpService.servicePortNumber | int | `5000` | Port-number of the HTTP-Service-HTTP-port |
+| httpService.servicePortProtocol | string | `"TCP"` | HTTP-Service HTTP-port protocol |
+
+### HTTP-API-Service specifications
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| httpService.type | string | `"ClusterIP"` | Type of the Service resource |
 
 ### IngressRoute specifications
 
@@ -94,25 +109,25 @@ In the near future, the implementation may change to an init-container that adju
 | ntfyContainer.image.registry | string | `"docker.io"` | Container-Image registry |
 | ntfyContainer.image.repository | string | `"binwiederhier/ntfy"` | Container-Image repository |
 | ntfyContainer.image.tag | string | `""` | Container-Image-Tag (overrides `.Chart.AppVersion`) |
-| ntfyContainer.livenessProbe | object | `{}` | Liveness-Probe |
+| ntfyContainer.livenessProbe | object | `{"failureThreshold":3,"initialDelaySeconds":5,"periodSeconds":10,"tcpSocket":{"port":"http"}}` | Liveness-Probe |
 | ntfyContainer.readinessProbe | object | `{}` | Readiness-Probe |
 | ntfyContainer.resources | object | `{}` | Container Resources |
-| ntfyContainer.securityContext | object | `{"allowPrivilegeEscalation":false,"privileged":false,"runAsGroup":10000,"runAsNonRoot":true,"runAsUser":10000}` | Container Security Context |
+| ntfyContainer.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"privileged":false,"runAsGroup":10000,"runAsNonRoot":true,"runAsUser":10000}` | Container Security Context |
 | ntfyContainer.startupProbe | object | `{}` | Startup-Probe |
 
-### NTFY-Container/ports/http specifications
+### NTFY-Container/HTTP-Port specifications
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| ntfyContainer.ports.http.containerPort | int | `5000` | Exposed Container-Port |
-| ntfyContainer.ports.http.protocol | string | `"TCP"` | Protocol |
+| ntfyContainer.httpPort.containerPort | int | `5000` | Exposed Container-Port |
+| ntfyContainer.httpPort.name | string | `"http"` | Name of the Container-port |
 
 ### NTFY-Persistence specifications
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| persistence.emptyDir | object | `{"sizeLimit":"1Gi"}` | EmptyDir-Object that is being used when persistence is disabled. |
-| persistence.enabled | bool | `true` | Whether to enable persistence for 'cache.db' and 'user.db' (enables PVC) Otherwise an emptyDir gets used the the databases. |
+| persistence.emptyDir | object | `{"medium":"Memory","sizeLimit":"1Gi"}` | EmptyDir-Object that is being used when persistence is disabled. |
+| persistence.enabled | bool | `false` | Whether to enable persistence for 'cache.db' and 'user.db' (enables PVC) Otherwise an emptyDir gets used the the databases. |
 | persistence.persistentVolumeClaim.accessModes | list | `["ReadWriteOnce"]` | Access-Modes of the PVC. ignored when `useExistingPVC: false` |
 | persistence.persistentVolumeClaim.claimName | string | `""` | Name of the PVC |
 | persistence.persistentVolumeClaim.extraSpecs | object | `{}` | additional specs for the PVC. ignored when `useExistingPVC: false` |
@@ -131,11 +146,8 @@ In the near future, the implementation may change to an init-container that adju
 | serverConfig.dynamicValues.attachments.expiryDuration | string | `"3h"` | The duration after which uploaded attachments will be deleted (e.g. 3h, 20h) |
 | serverConfig.dynamicValues.attachments.fileSizeLimit | string | `"15M"` | The per-file attachment size limit (e.g. 300k, 2M, 100M) |
 | serverConfig.dynamicValues.attachments.totalSizeLimit | string | `"5G"` | The limit of the on-disk attachment cache directory (total size) |
-| serverConfig.dynamicValues.authAccess | list | `[]` | auth-access (Secret is recommended instead) |
 | serverConfig.dynamicValues.authDefaultAccess | string | `"deny-all"` | auth-default-access |
 | serverConfig.dynamicValues.authFile | string | `"/var/lib/ntfy/user.db"` | auth-file |
-| serverConfig.dynamicValues.authTokens | list | `[]` | auth-tokens (Secret is recommended instead) |
-| serverConfig.dynamicValues.authUsers | list | `[]` | auth-users (Secret is recommended instead) |
 | serverConfig.dynamicValues.baseURL | string | `""` | Public facing base URL of the service |
 | serverConfig.dynamicValues.behindProxy | bool | `false` | Whether NTFY is behind a Proxy |
 | serverConfig.dynamicValues.cacheBatchSize | int | `0` | Allow enabling async batch writing of messages. If set, messages will be queued and written to the database in batches of the given size, or after the given timeout. This is only required for high volume servers. |
@@ -144,7 +156,7 @@ In the near future, the implementation may change to an init-container that adju
 | serverConfig.dynamicValues.cacheFile | string | `"/var/lib/ntfy/cache.db"` | Messages are cached in a local SQLite database instead of only in-memory |
 | serverConfig.dynamicValues.cacheStartupQueries | string | `""` | Allows to run commands when the database is initialized |
 | serverConfig.dynamicValues.disallowedTopics | list | `[]` | Topic names that are not allowed |
-| serverConfig.dynamicValues.enableLogin | bool | `false` | Whether to allow users to log in via the web app, or API |
+| serverConfig.dynamicValues.enableLogin | bool | `true` | Whether to allow users to log in via the web app, or API |
 | serverConfig.dynamicValues.enableMetrics | bool | `false` | Whether to enable Prometheus-style metrics via a `/metrics` endpoint  or on a dedicated listen IP/port |
 | serverConfig.dynamicValues.enableReservations | bool | `false` | Whether to allow users to reserve topics (if their tier allows it) |
 | serverConfig.dynamicValues.enableSignup | bool | `false` | Whether to allow users to sign up via the web app, or API. `enableLogin` needs to be set when enabled. |
@@ -168,16 +180,15 @@ In the near future, the implementation may change to an init-container that adju
 | serverConfig.dynamicValues.rateLimits.visitorRequestLimitReplenish | string | `"5s"` | The rate at which the bucket is refilled |
 | serverConfig.dynamicValues.rateLimits.visitorSubscriberRateLimiting | bool | `false` | Whether to enable subscriber-based rate limiting (mostly used for UnifiedPush) |
 | serverConfig.dynamicValues.rateLimits.visitorSubscriptionLimit | int | `30` | Number of subscriptions per visitor (IP address) |
-| serverConfig.dynamicValues.requireLogin | bool | `false` | Whether to redirect users to the login page if they are not logged in (disallows web app access without login). `enableLogin` needs to be set when enabled. |
+| serverConfig.dynamicValues.requireLogin | bool | `true` | Whether to redirect users to the login page if they are not logged in (disallows web app access without login). `enableLogin` needs to be set when enabled. |
 | serverConfig.dynamicValues.webRoot | string | `"/"` | Defines the root path of the web app, or disables the web app entirely |
 | serverConfig.useExistingConfigMap | bool | `false` | Whether to use an existing ConfigMap instead of creating one. |
 
-### NTFY-Service specifications
+### Other Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| service.serviceName | string | `"ntfy-http"` | Name of the NTFY-Service resource |
-| service.type | string | `"ClusterIP"` | Type of the NTFY-Service resource |
+| ntfyContainer.extraPorts | object | `{}` |  |
 
 ----------------------------------------------
 Autogenerated from chart metadata using [helm-docs v1.14.2](https://github.com/norwoodj/helm-docs/releases/v1.14.2)

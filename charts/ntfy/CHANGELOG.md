@@ -1,5 +1,12 @@
 # CHANGELOG for `charts/ntfy`
 
+## `0.3.1` to `0.4.0`
+
+> [!CAUTION]
+> **Breaking changes**: This upgrade includes Helm-Values changes.
+
+* Update Chart-AppVersion to 
+
 ## `0.3.0` to `0.3.1`
 
 * __helm-unittests__: Add required helm-unittests for Deployment, default ConfigMap, IngressRoute
