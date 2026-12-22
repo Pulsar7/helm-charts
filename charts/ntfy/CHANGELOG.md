@@ -1,5 +1,11 @@
 # CHANGELOG for `charts/ntfy`
 
+## `0.4.0-alpha.1` to `0.4.0-alpha.2`
+
+* Fix IngressRoute- and Middlewares-manifest-templates
+
+* Add IngressRoute-helm-unittest test-suite
+
 ## `0.4.0-alpha` to `0.4.0-alpha.1`
 
 * Fix IngressRoute-manifest template
