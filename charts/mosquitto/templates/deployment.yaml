@@ -94,6 +94,10 @@ spec:
           readOnly: true
         {{- end }}
         {{- if $tls.enabled }}
+        - name: tls-cafile
+          mountPath: /etc/mosquitto/certs/{{ $tls.caFileSecretKey }}
+          subPath: {{ $tls.caFileSecretKey }}
+          readOnly: true
         - name: tls-certfile
           mountPath: /etc/mosquitto/certs/{{ $tls.certFileSecretKey }}
           subPath: {{ $tls.certFileSecretKey }}
@@ -162,6 +166,12 @@ spec:
               path: {{ $authentication.secretKey }}
       {{- end }}
       {{- if $tls.enabled }}
+      - name: tls-cafile
+        secret:
+          secretName: {{ include "mosquitto.tlsSecretName" . }}
+          items:
+          - key: {{ $tls.caFileSecretKey }}
+            path: {{ $tls.caFileSecretKey }}
       - name: tls-certfile
         secret:
           secretName: {{ include "mosquitto.tlsSecretName" . }}

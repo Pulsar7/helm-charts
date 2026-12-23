@@ -418,6 +418,10 @@ tls:
   # -- keyfile
   # @section -- TLS-specifications
   keyFileSecretKey: "tls.key"
+  #
+  # -- cacrt
+  # @section -- TLS-specifications
+  caFileSecretKey: "ca.crt"
 
 
 # =================================================================

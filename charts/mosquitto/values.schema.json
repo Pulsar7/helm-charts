@@ -746,6 +746,12 @@
       "additionalProperties": false,
       "description": "=================================================================\nTLS specifications\n=================================================================\n",
       "properties": {
+        "caFileSecretKey": {
+          "default": "ca.crt",
+          "description": "\ncacrt",
+          "title": "caFileSecretKey",
+          "type": "string"
+        },
         "certFileSecretKey": {
           "default": "tls.crt",
           "description": "\ncertfile",
@@ -782,7 +788,8 @@
         "useExistingSecret",
         "secretName",
         "certFileSecretKey",
-        "keyFileSecretKey"
+        "keyFileSecretKey",
+        "caFileSecretKey"
       ],
       "title": "tls",
       "type": "object"

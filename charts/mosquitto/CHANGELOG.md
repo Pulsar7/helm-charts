@@ -1,5 +1,9 @@
 # CHANGELOG for `charts/mosquitto`
 
+## `0.2.0` to `0.3.0`
+
+* Add missing `cafile` to mosquitto-config
+
 ## `0.1.0` to `0.2.0`
 
 * Completely rewrite Helm chart without `t3n/helm-charts`

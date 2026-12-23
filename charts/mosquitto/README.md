@@ -2,7 +2,7 @@
 
 Custom Helm chart to deploy mosquitto-eclipse
 
-![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.1.4-alpine](https://img.shields.io/badge/AppVersion-2.1.4--alpine-informational?style=flat-square)
+![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.1.4-alpine](https://img.shields.io/badge/AppVersion-2.1.4--alpine-informational?style=flat-square)
 
 ## mosquitto.conf
 
@@ -159,6 +159,7 @@ Disabled by default. You have the option to let the Helm chart create a Persiste
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| tls.caFileSecretKey | string | `"ca.crt"` | cacrt |
 | tls.certFileSecretKey | string | `"tls.crt"` | certfile |
 | tls.enabled | bool | `false` | Enable TLS-termination at listeners |
 | tls.keyFileSecretKey | string | `"tls.key"` | keyfile |
