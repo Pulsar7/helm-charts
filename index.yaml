@@ -179,6 +179,16 @@ entries:
   mosquitto:
   - apiVersion: v2
     appVersion: 2.1.4-alpine
+    created: "2026-12-23T01:30:19.445109267Z"
+    description: Custom Helm chart to deploy mosquitto-eclipse
+    digest: 73dd06c4c9fdde9386209eb22bb9d2e179a98e361bc4267062522f369c9d9cc9
+    name: mosquitto
+    type: application
+    urls:
+    - https://github.com/Pulsar7/helm-charts/releases/download/mosquitto-0.3.0/mosquitto-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: 2.1.4-alpine
     created: "2026-12-22T23:25:13.112369381Z"
     description: Custom Helm chart to deploy mosquitto-eclipse
     digest: 277482e43257994867549a60c99df8a2c0301f8029bbc1e92c27db1b8e0074d6
@@ -639,4 +649,4 @@ entries:
     urls:
     - https://github.com/Pulsar7/helm-charts/releases/download/radicale-0.1.6-alpha/radicale-0.1.6-alpha.tgz
     version: 0.1.6-alpha
-generated: "2026-12-22T23:25:13.112469388Z"
+generated: "2026-12-23T01:30:19.44521866Z"
