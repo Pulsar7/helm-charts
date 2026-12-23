@@ -12,6 +12,27 @@ By default a `mosquitto.conf` gets generated based on the specifications at `con
 
 Disabled by default. You have the option to let the Helm chart create a PersistentVolumeClaim, reference an existing PVC or use no persistence at all and configFileure an [emptyDir](https://kubernetes.io/docs/reference/storage/volume-types/#emptydir).
 
+---
+
+You can generate your own custom CA, server-crt and server-key:
+
+```BASH
+printf "[req]\ndistinguished_name=dn\nx509_extensions=v3_ca\nprompt=no\n[dn]\nCN=Root-CA\n[v3_ca]\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always,issuer\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,digitalSignature,cRLSign,keyCertSign\n" > /tmp/ca.cnf && \
+  openssl genrsa -out /certs/ca.key 4096 && \
+  openssl req -x509 -new -nodes -key /certs/ca.key -sha256 -days 3650 \
+    -out /certs/ca.crt -config /tmp/ca.cnf && \
+  openssl genrsa -out /certs/tls.key 4096 && \
+  openssl req -new -key /certs/tls.key -out /tmp/server.csr \
+    -subj "//CN=192.168.178.33" && \
+  printf "basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=IP:192.168.178.33,DNS:mosquitto.fritz.box,DNS:mosquitto.local,DNS:mosquitto-mqtt,DNS:mosquitto-mqtt.mosquitto.svc.cluster.local\n" > /tmp/server.ext && \
+  openssl x509 -req -in /tmp/server.csr -CA /certs/ca.crt -CAkey /certs/ca.key \
+    -CAcreateserial -out /certs/tls.crt -days 825 -sha256 \
+    -extfile /tmp/server.ext && \
+  rm -f /certs/ca.srl
+```
+
+---
+
 ## Values
 
 ### Pod specifications
